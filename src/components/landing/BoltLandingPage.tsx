@@ -10,7 +10,7 @@ import { Signature } from "./Signature";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import {
-  ArrowDown,
+  WandSparkles,
   ArrowRight,
   ArrowUpRight,
   Menu,
@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { ShoppingDemo } from "./ShoppingDemo";
 import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./soko.css";
 
 export function BoltLandingPage({
@@ -75,7 +76,7 @@ export function BoltLandingPage({
     field?.focus({ preventScroll: true });
     if (!expanded.current)
       field?.form?.scrollIntoView({
-        block: "nearest",
+        block: "center",
         behavior: reduced ? "auto" : "smooth",
       });
   }
@@ -132,6 +133,16 @@ export function BoltLandingPage({
             />
           </div>
           <div className="prompt-actions">
+            {!prompt && (
+              <button
+                className="use-idea"
+                type="button"
+                onClick={() => start(shops[wrap(turn)].brief)}
+                aria-label="Essayer cet exemple"
+              >
+                <WandSparkles size={17} /> <span>Essayer l’exemple</span>
+              </button>
+            )}
             {prompt && (
               <button
                 type="button"
@@ -146,28 +157,27 @@ export function BoltLandingPage({
             </button>
           </div>
         </form>
-        <div
-          className="prompt-examples"
-          role="group"
-          aria-label="Exemples de descriptions"
-        >
-          {!focused && <span>Essayer</span>}
-          {shops.slice(0, focused ? 5 : 3).map(({ category, brief, cover }) => (
-            <button
-              type="button"
-              key={category}
-              aria-pressed={prompt === brief}
-              onClick={() => start(brief)}
-            >
-              {focused && (
+        {focused && (
+          <div
+            className="prompt-examples"
+            role="group"
+            aria-label="Exemples de descriptions"
+          >
+            {shops.map(({ category, brief, campaign }) => (
+              <button
+                type="button"
+                key={category}
+                aria-pressed={prompt === brief}
+                onClick={() => start(brief)}
+              >
                 <span className="example-cover">
-                  <Image src={cover} alt="" fill sizes="135px" />
+                  <Image src={campaign} alt="" fill sizes="135px" />
                 </span>
-              )}
-              {category}
-            </button>
-          ))}
-        </div>
+                {category}
+              </button>
+            ))}
+          </div>
+        )}
       </>
     );
   }
@@ -224,26 +234,20 @@ export function BoltLandingPage({
       <main>
         <div className="cover">
           <div className="cover-copy">
-            <div>
-              <h1>
-                <label htmlFor="prompt">
-                  <span>
-                    <b>
-                      Décris ta boutique<em>.</em>
-                    </b>
-                  </span>
-                </label>
-              </h1>
-              <p>
-                Une phrase suffit. Soko crée ta vitrine avec ton catalogue, tes
-                prix en FCFA et les commandes WhatsApp.
-              </p>
-            </div>
+            <h1>
+              <label htmlFor="prompt">
+                <span>
+                  <b>
+                    Décris ta <i>boutique.</i>
+                  </b>
+                </span>
+              </label>
+            </h1>
             {composer(false)}
+            <p>
+              Soko crée ton catalogue en FCFA et prépare tes commandes WhatsApp.
+            </p>
           </div>
-          <a className="scroll-link" href="#showcase">
-            <ArrowDown size={18} /> Explorer les boutiques
-          </a>
           <ShopDiscovery
             turn={turn}
             setTurn={setTurn}
@@ -318,9 +322,17 @@ export function BoltLandingPage({
           close={() => setSource(null)}
         >
           <div className="focus-sheet">
+            <div className="editor-photo" key={wrap(turn)}>
+              <Image
+                src={shops[wrap(turn)].campaign}
+                alt=""
+                fill
+                sizes="870px"
+              />
+            </div>
             <h2 id="focus-title">
               <label htmlFor="center-prompt">
-                Décris ta boutique<em>.</em>
+                Décris ta <i>boutique.</i>
               </label>
             </h2>
             {composer(true)}

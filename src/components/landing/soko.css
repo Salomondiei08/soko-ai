@@ -39,7 +39,6 @@
 .colophon nav a,
 .colophon button,
 .soko .create,
-.scroll-link,
 .collection strong,
 .prompt-actions {
   display: flex;
@@ -54,7 +53,34 @@
 }
 .mast {
   height: var(--bar);
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
+  color: #fffaf3;
+  border-bottom: 0;
+  z-index: 3;
+}
+.mast .signature svg {
+  color: currentColor;
+}
+.mast .utilities .studio-trigger {
+  background: #fffaf3;
+  color: #211416;
+  box-shadow: 0 3px 14px #14030326;
+}
+.mast .utilities .studio-trigger::before {
+  background: #351113;
+}
+.mast :is(button, a):focus-visible,
+.cover :is(button, a):focus-visible {
+  outline-color: #fffaf3;
+}
+.mast .utilities > button:first-child {
+  border-radius: 50%;
+  background: #1609094d;
+  backdrop-filter: blur(14px);
+}
+.mast .utilities {
+  gap: 12px;
 }
 .soko .signature {
   font-size: 32px;
@@ -107,34 +133,36 @@
   position: relative;
   display: grid;
   justify-items: center;
-  height: clamp(580px, calc(100svh - var(--bar)), 1150px);
+  height: clamp(630px, 100svh, 1280px);
+  isolation: isolate;
   overflow: clip;
+  color: #fffaf3;
 }
 .cover-copy {
-  position: relative;
+  z-index: 1;
   display: grid;
-  width: min(51vw, 740px);
+  width: min(53vw, 750px);
   text-align: center;
-  /* Balance the space above and below the form, including the masthead. */
-  grid-template-rows: minmax(min-content, 1fr) auto minmax(112px, 1fr);
-  padding-bottom: var(--bar);
+  grid-template-rows: 1fr auto 1fr;
+  pointer-events: none;
 }
-.cover-copy > div:first-child {
+.cover-copy h1 {
   align-self: end;
-  padding-top: 30px;
+  margin-bottom: clamp(22px, 3.8svh, 42px);
 }
-.cover-copy .prompt-examples {
-  justify-content: center;
-  align-self: start;
+.cover-copy h1 label,
+.cover-copy .composer {
+  pointer-events: auto;
 }
 .cover-copy .composer {
   text-align: left;
-  animation: compose-in 0.72s var(--out) backwards;
+  color: var(--ink);
+  animation: compose-in 0.86s 0.08s var(--out) backwards;
 }
 @keyframes compose-in {
   from {
     opacity: 0;
-    transform: translateY(20px) scale(0.975);
+    transform: perspective(960px) translateY(28px) rotateX(-10deg) scale(0.96);
   }
 }
 .cover-copy h1,
@@ -154,18 +182,14 @@
   font-weight: 400;
   animation: typeset 0.95s var(--out) both;
 }
-.cover-copy em {
-  color: var(--ember);
-  font-style: normal;
-}
 .cover-copy p {
-  font-size: clamp(17px, 1.37vw, 23px);
-  max-width: 29em;
-  color: var(--muted);
-  line-height: 1.48;
-  letter-spacing: -0.018em;
-  margin: 18px auto 28px;
+  font-size: clamp(15px, 1.17vw, 19px);
+  line-height: 1.45;
+  letter-spacing: -0.014em;
+  margin: 21px auto 0;
   text-wrap: balance;
+  text-shadow: 0 1px 9px #1d0505;
+  animation: caption 0.7s 0.18s var(--out) backwards;
 }
 .soko .create {
   border-radius: 60px;
@@ -179,21 +203,12 @@
   transition: transform 0.15s var(--out);
 }
 .create svg,
-.scroll-link svg,
 .signature svg,
 .collection strong svg {
   transition: transform 0.25s var(--out);
 }
 .soko .create:active {
   transform: scale(0.97);
-}
-.scroll-link {
-  position: absolute;
-  bottom: 18px;
-  justify-self: center;
-  gap: 12px;
-  font-size: 15px;
-  font-weight: 500;
 }
 .sample-photo img {
   object-fit: cover;
@@ -212,6 +227,7 @@
     top: 100%;
     width: 100%;
     background: var(--surface);
+    color: var(--ink);
     border-bottom: 1px solid var(--edge);
     padding: 12px var(--margin);
     z-index: 6;
@@ -275,7 +291,7 @@
   flex-wrap: wrap;
 }
 .cover-copy h1 {
-  font-size: min(6.6vw, 100px);
+  font-size: min(7.3vw, 12.5svh, 112px);
   line-height: 1.04;
   white-space: nowrap;
 }
@@ -390,7 +406,6 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .mast nav a:hover,
   .colophon nav a:hover,
   .prompt-examples button:hover {
     color: var(--ember);
@@ -400,9 +415,6 @@
   }
   .create:hover svg {
     transform: translateX(5px);
-  }
-  .scroll-link:hover svg {
-    transform: translateY(4px);
   }
   .collection button:hover img {
     transform: scale(1.065);
@@ -423,30 +435,12 @@
     max-width: 95%;
   }
 }
-@media (max-width: 1100px) {
-  .scroll-link {
-    left: var(--margin);
-  }
-}
-@media (min-width: 761px) and (max-height: 820px) {
-  .cover-copy > div:first-child {
-    padding-top: 16px;
-  }
-  .cover-copy h1 {
-    font-size: min(6.6vw, 10svh);
-  }
-  .cover-copy p {
-    margin: 12px auto 20px;
-    font-size: 17px;
-  }
-}
 @media (max-width: 760px) {
   .soko {
     --bar: 68px;
     --margin: 6vw;
   }
-  .mast nav,
-  .scroll-link {
+  .mast nav {
     display: none;
   }
   .utilities {
@@ -464,26 +458,16 @@
     margin-right: 5px;
   }
   .cover {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-  }
-  .cover-copy {
-    width: 100%;
-    grid-template-rows: minmax(
-        min-content,
-        calc(50svh - var(--bar) - 89px)
-      ) auto auto;
-    padding: 0 var(--margin) 20px;
+    height: max(650px, 100svh);
   }
   .cover-copy h1 {
-    font-size: min(13vw, 88px);
+    font-size: min(14.4vw, 76px);
+    margin-bottom: 20px;
   }
   .cover-copy p {
-    margin: 16px auto 22px;
-    font-size: 16px;
-    max-width: 30em;
-    line-height: 1.44;
+    margin-top: 16px;
+    font-size: 14px;
+    max-width: 28em;
   }
   .soko .create {
     min-height: 52px;
@@ -548,15 +532,6 @@
   .prompt-examples {
     justify-content: flex-start;
     gap: 0 14px;
-  }
-}
-@media (max-width: 760px) and (max-height: 680px) {
-  .cover-copy > div:first-child {
-    padding-top: 14px;
-  }
-  .cover-copy p {
-    margin: 8px auto 14px;
-    font-size: 15px;
   }
 }
 @media (max-width: 360px) {
@@ -637,18 +612,40 @@ body:has(.center-stage[open]) {
     color 0.2s;
 }
 .focus-sheet {
-  padding: clamp(30px, 4vw, 55px);
+  padding: 0 clamp(30px, 4vw, 48px) 22px;
+}
+.editor-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(150px, 25vh, 228px);
+  overflow: hidden;
+  background: #35090c;
+}
+.editor-photo img {
+  object-fit: cover;
+  object-position: 88% 24%;
+  animation: develop 0.85s var(--out) backwards;
+}
+.editor-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #1c030680, transparent);
 }
 .focus-sheet h2 {
-  font: 400 clamp(44px, 5vw, 78px)/1.08 var(--display);
+  font: 400 clamp(44px, 5vw, 70px)/1.08 var(--display);
   letter-spacing: -0.04em;
-  padding: 0 16px 28px 0;
+  height: clamp(150px, 25vh, 228px);
+  padding-bottom: 20px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  color: #fffaf3;
 }
-.focus-sheet h2 em {
-  font-style: normal;
-  color: var(--ember);
+.focus-sheet .composer {
+  position: relative;
+  margin-top: -26px;
 }
-
 .focus-sheet .guided-studio {
   display: inline-flex;
   align-items: center;
@@ -741,7 +738,8 @@ body:has(.center-stage[open]) {
     transform: translateY(0);
     border-radius: 0;
   }
-  .studio-trigger:hover {
+  .mast .utilities .studio-trigger:hover {
+    color: white;
     transform: translateY(-2px);
     box-shadow: 0 6px 15px -6px #761f1b80;
   }
@@ -778,7 +776,7 @@ body:has(.center-stage[open]) {
     font-size: 14px;
   }
   .focus-sheet {
-    padding: 62px 20px 18px;
+    padding: 0 20px 18px;
   }
   .focus-sheet h2 {
     font-size: min(12.3vw, 62px);
@@ -846,7 +844,7 @@ body:has(.center-stage[open]) {
 }
 .example-cover img {
   object-fit: cover;
-  object-position: 50% 35%;
+  object-position: 100% 35%;
   transition: transform 0.5s var(--out);
 }
 .focus-sheet button[aria-pressed="true"] .example-cover {
@@ -892,8 +890,12 @@ body:has(.center-stage[open]) {
 }
 @media (max-height: 620px) {
   .focus-sheet {
-    padding-top: 22px;
+    padding-top: 0;
     padding-bottom: 12px;
+  }
+  .focus-sheet h2,
+  .editor-photo {
+    height: 134px;
   }
   .focus-sheet h2 {
     font-size: 34px;
@@ -905,5 +907,145 @@ body:has(.center-stage[open]) {
   }
   .focus-sheet .prompt-examples {
     display: none;
+  }
+}
+.cover-copy .composer {
+  border-color: #ffffffb0;
+  background: #fffcf6ef;
+  backdrop-filter: blur(34px) saturate(1.2);
+  box-shadow:
+    0 18px 75px #1702093d,
+    0 0 0 5px #ffffff24;
+  border-radius: 24px;
+  padding: 20px 18px 16px;
+}
+.dark .cover-copy .composer {
+  background: #191318df;
+  border-color: #ffffff57;
+}
+.cover-copy .composer:focus-within {
+  box-shadow:
+    0 18px 70px #1702094d,
+    0 0 0 5px #ffffff45;
+}
+.cover-copy .composer .prompt-hint,
+.soko .cover-copy .composer textarea {
+  font-size: clamp(17px, 1.35vw, 21px);
+  min-height: 4em;
+}
+.cover-copy .composer .create {
+  background: #231a19;
+  color: #fffaf3;
+}
+.cover-copy .composer .create:before {
+  background: #a72a17;
+}
+.dark .cover-copy .composer .create {
+  background: #fffaf3;
+  color: #261519;
+}
+.dark .cover-copy .composer .create:before {
+  background: #ffc1af;
+}
+.soko .composer .create:focus-visible,
+.soko .composer .use-idea:focus-visible,
+.soko .reset-brief:focus-visible {
+  outline-color: var(--ember);
+}
+.use-idea {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.use-idea svg {
+  transition: transform 0.35s var(--out);
+}
+.use-idea:hover {
+  color: var(--ember);
+}
+.use-idea:hover svg {
+  transform: rotate(-16deg) scale(1.12);
+}
+@media (max-width: 900px) {
+  .cover-copy {
+    width: min(65vw, 570px);
+  }
+  .cover-copy .composer {
+    padding: 16px 12px 12px;
+  }
+}
+@media (max-width: 760px) {
+  .cover-copy {
+    width: calc(100% - 2 * var(--margin));
+  }
+  .cover-copy .composer {
+    border-radius: 18px;
+  }
+  .editor-photo img {
+    object-position: 22% 18%;
+  }
+  .soko .cover-copy .composer textarea,
+  .cover-copy .composer .prompt-hint {
+    font-size: 16px;
+    min-height: 5.6em;
+  }
+  .mast .utilities {
+    gap: 2px;
+  }
+  .mast .utilities > button:first-child {
+    background: transparent;
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 490px) {
+  .use-idea span {
+    display: none;
+  }
+  .use-idea {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+  }
+  .focus-sheet h2 {
+    font-size: min(10vw, 46px);
+    padding-top: 28px;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 650px) {
+  .cover {
+    height: max(568px, 100svh);
+  }
+  .cover-copy h1 {
+    font-size: min(13vw, 54px);
+    margin-bottom: 15px;
+  }
+  .cover-copy p {
+    font-size: 13px;
+    margin-top: 13px;
+  }
+  .soko .cover-copy .composer textarea,
+  .cover-copy .composer .prompt-hint {
+    min-height: 4.5em;
+  }
+}
+@media (max-width: 490px) {
+  .prompt-stage .stage-close {
+    left: 8px;
+    right: auto;
+    top: 8px;
+    color: white;
+    background: #13040480;
+    border: 1px solid #ffffff70;
+  }
+  .editor-photo img {
+    object-position: center 6%;
   }
 }

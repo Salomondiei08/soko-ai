@@ -6,6 +6,7 @@ export type ExampleShop = {
   category: string;
   city: string;
   cover: string;
+  campaign: string;
   brief: string;
   hint: string;
   match: RegExp;
@@ -15,6 +16,7 @@ export type ExampleShop = {
 export const shops: ExampleShop[] = [
   {
     name: "Naya Studio",
+    campaign: "/campaigns/naya.webp",
     hint: "Je vends des robes en wax à Dakar, avec livraison et paiement par Wave…",
     category: "Mode",
     city: "Dakar",
@@ -27,6 +29,7 @@ export const shops: ExampleShop[] = [
   },
   {
     name: "Aya",
+    campaign: "/campaigns/aya.webp",
     hint: "Je vends des soins au karité à Abidjan et je prends les commandes sur WhatsApp…",
     category: "Beauté",
     city: "Abidjan",
@@ -55,6 +58,7 @@ export const shops: ExampleShop[] = [
   },
   {
     name: "Dakar Club",
+    campaign: "/campaigns/club.webp",
     hint: "Je vends des sneakers à Dakar, avec un choix de pointures et de coloris…",
     category: "Sneakers",
     city: "Dakar",
@@ -68,6 +72,7 @@ export const shops: ExampleShop[] = [
   },
   {
     name: "Mono",
+    campaign: "/campaigns/mono.webp",
     hint: "Je vends des casques et des écouteurs à Cotonou, avec paiement mobile…",
     category: "High-tech",
     city: "Cotonou",
@@ -91,6 +96,7 @@ export const shops: ExampleShop[] = [
   },
   {
     name: "Atelier Baobab",
+    campaign: "/campaigns/baobab.webp",
     hint: "Je fabrique des sacs en cuir à Abidjan et je livre à domicile…",
     category: "Maroquinerie",
     city: "Abidjan",

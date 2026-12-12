@@ -11,6 +11,7 @@ for (const [index, shop] of shops.entries()) {
   assert.equal(shopForPrompt(shop.hint), index);
   assert.equal(shopForPrompt(shop.brief), index);
   assert.ok(existsSync("public" + shop.cover));
+  assert.ok(existsSync("public" + shop.campaign));
   for (const piece of shop.products) {
     assert.ok(existsSync("public" + piece.image));
     assert.ok(piece.price > 0);
