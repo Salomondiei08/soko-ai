@@ -104,15 +104,38 @@
   border-radius: 40px;
 }
 .cover {
+  position: relative;
   display: grid;
-  grid-template-columns: 49% 51%;
-  min-height: clamp(650px, calc(100svh - var(--bar)), 77vw);
+  justify-items: center;
+  height: clamp(580px, calc(100svh - var(--bar)), 1150px);
+  overflow: clip;
 }
 .cover-copy {
-  display: flex;
-  align-items: center;
   position: relative;
-  padding: 76px 3vw 92px var(--margin);
+  display: grid;
+  width: min(51vw, 740px);
+  text-align: center;
+  /* Balance the space above and below the form, including the masthead. */
+  grid-template-rows: minmax(min-content, 1fr) auto minmax(112px, 1fr);
+  padding-bottom: var(--bar);
+}
+.cover-copy > div:first-child {
+  align-self: end;
+  padding-top: 30px;
+}
+.cover-copy .prompt-examples {
+  justify-content: center;
+  align-self: start;
+}
+.cover-copy .composer {
+  text-align: left;
+  animation: compose-in 0.72s var(--out) backwards;
+}
+@keyframes compose-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.975);
+  }
 }
 .cover-copy h1,
 .soko .collection h2,
@@ -141,8 +164,8 @@
   color: var(--muted);
   line-height: 1.48;
   letter-spacing: -0.018em;
-  margin: 24px 0 28px;
-  text-wrap: pretty;
+  margin: 18px auto 28px;
+  text-wrap: balance;
 }
 .soko .create {
   border-radius: 60px;
@@ -166,7 +189,8 @@
 }
 .scroll-link {
   position: absolute;
-  bottom: 26px;
+  bottom: 18px;
+  justify-self: center;
   gap: 12px;
   font-size: 15px;
   font-weight: 500;
@@ -174,9 +198,6 @@
 .sample-photo img {
   object-fit: cover;
   object-position: 50% 30%;
-}
-.cover {
-  overflow: clip;
 }
 .mast .mobile-links {
   display: none;
@@ -253,13 +274,8 @@
   gap: 24px;
   flex-wrap: wrap;
 }
-.cover-copy > div {
-  width: 100%;
-  min-width: 0;
-  max-width: 730px;
-}
 .cover-copy h1 {
-  font-size: min(6.15vw, 109px);
+  font-size: min(6.6vw, 100px);
   line-height: 1.04;
   white-space: nowrap;
 }
@@ -407,6 +423,23 @@
     max-width: 95%;
   }
 }
+@media (max-width: 1100px) {
+  .scroll-link {
+    left: var(--margin);
+  }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .cover-copy > div:first-child {
+    padding-top: 16px;
+  }
+  .cover-copy h1 {
+    font-size: min(6.6vw, 10svh);
+  }
+  .cover-copy p {
+    margin: 12px auto 20px;
+    font-size: 17px;
+  }
+}
 @media (max-width: 760px) {
   .soko {
     --bar: 68px;
@@ -433,16 +466,21 @@
   .cover {
     display: flex;
     flex-direction: column;
-    min-height: auto;
+    height: auto;
   }
   .cover-copy {
-    padding: 34px var(--margin) 20px;
+    width: 100%;
+    grid-template-rows: minmax(
+        min-content,
+        calc(50svh - var(--bar) - 89px)
+      ) auto auto;
+    padding: 0 var(--margin) 20px;
   }
   .cover-copy h1 {
     font-size: min(13vw, 88px);
   }
   .cover-copy p {
-    margin: 20px 0 22px;
+    margin: 16px auto 22px;
     font-size: 16px;
     max-width: 30em;
     line-height: 1.44;
@@ -512,6 +550,15 @@
     gap: 0 14px;
   }
 }
+@media (max-width: 760px) and (max-height: 680px) {
+  .cover-copy > div:first-child {
+    padding-top: 14px;
+  }
+  .cover-copy p {
+    margin: 8px auto 14px;
+    font-size: 15px;
+  }
+}
 @media (max-width: 360px) {
   .soko .composer .create {
     font-size: 14px;
@@ -548,7 +595,7 @@ body:has(.center-stage[open]) {
   width: min(1010px, 92vw);
 }
 .prompt-stage {
-  width: min(760px, 92vw);
+  width: min(870px, 92vw);
 }
 .center-stage::backdrop {
   background: #1b100a80;

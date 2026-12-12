@@ -202,7 +202,7 @@
     rotate: var(--straight);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   .slot:first-child {
     --stack: 0%;
     --straight: 0deg;
@@ -327,6 +327,53 @@
   }
   .details button:global(.create) {
     font-size: 15px;
+  }
+}
+@media (min-width: 761px) {
+  .stage {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    pointer-events: none;
+  }
+  .stage::before {
+    display: none;
+  }
+  .deck {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    aspect-ratio: auto;
+    perspective: none;
+    animation: none;
+  }
+  .slot {
+    width: min(17.5vw, 320px, 43svh);
+    height: auto;
+    aspect-ratio: 0.72;
+    top: calc(50% - var(--bar) / 2);
+    left: 50%;
+    translate: -50% -50%;
+    transform-origin: center;
+    animation: frame-in 0.95s 0.1s var(--out) backwards;
+  }
+  .slot[data-place="0"],
+  .slot[data-place="1"],
+  .controls {
+    pointer-events: auto;
+  }
+  .controls {
+    position: absolute;
+    bottom: 18px;
+    right: var(--margin);
+    margin-top: 0;
+  }
+}
+@keyframes frame-in {
+  from {
+    opacity: 0;
+    scale: 0.82;
+    translate: -50% -36%;
   }
 }
 @media (max-width: 760px) {

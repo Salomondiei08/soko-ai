@@ -238,12 +238,12 @@ export function BoltLandingPage({
                 Une phrase suffit. Soko crée ta vitrine avec ton catalogue, tes
                 prix en FCFA et les commandes WhatsApp.
               </p>
-              {composer(false)}
             </div>
-            <a className="scroll-link" href="#showcase">
-              <ArrowDown size={18} /> Explorer les boutiques
-            </a>
+            {composer(false)}
           </div>
+          <a className="scroll-link" href="#showcase">
+            <ArrowDown size={18} /> Explorer les boutiques
+          </a>
           <ShopDiscovery
             turn={turn}
             setTurn={setTurn}

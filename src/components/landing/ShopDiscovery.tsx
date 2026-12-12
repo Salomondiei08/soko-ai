@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import Image from "next/image";
 import { CenterStage } from "./CenterStage";
@@ -26,22 +27,42 @@ const count = shops.length;
 const settle = { duration: 0.5, bounce: 0.2 };
 type OpenPreview = (index: number, source: HTMLElement) => void;
 
+const wideScreen = "(min-width: 761px)";
+function listenToWidth(update: () => void) {
+  const media = matchMedia(wideScreen);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
+
 function ShopCover({
+  wide,
   position,
   index,
   current,
   pick,
 }: {
+  wide: boolean;
   position: MotionValue<number>;
   index: number;
   current: number;
   pick: OpenPreview;
 }) {
   const shop = shops[index];
-  const offset = useTransform(position, (value) => distance(index - value));
+  const offset = useTransform(position, (value) =>
+    distance(index - value - (wide ? 0.5 : 0)),
+  );
   // The outer covers turn behind the stack before crossing from one side to the other.
   const transform = useTransform(offset, (value) => {
     const depth = Math.abs(value);
+    if (wide) {
+      // A cover recedes beyond the edge before changing sides, leaving the field clear.
+      const side = Math.sign(value) || 1;
+      const away = Math.max(0, 0.5 - depth);
+      const back = Math.max(0, depth - 0.5);
+      const shift = side * (back * 45 + away * 160);
+      const angle = side * (8 + back * 9 - away * 20);
+      return `translate3d(calc(${side * 38}vw + ${shift}%), ${back * 7}%, 0) rotate(${angle}deg) scale(${1 - back * 0.15})`;
+    }
     // Give the two moving covers room to pass as their stacking order swaps.
     const passing = depth < 1 ? Math.sin(Math.PI * depth) : 0;
     const x =
@@ -52,10 +73,18 @@ function ShopCover({
   const zIndex = useTransform(offset, (v) =>
     Math.round(100 - 30 * Math.abs(v)),
   );
-  const opacity = useTransform(offset, [-2, -1.4, 1.4, 2], [0, 1, 1, 0]);
-  const shade = useTransform(offset, [-1, 0, 1], [0.22, 0, 0.22]);
+  const opacity = useTransform(offset, (v) => {
+    const d = Math.abs(v);
+    return wide
+      ? Math.min(1, d * 3, Math.max(0, 2.5 - d))
+      : Math.max(0, Math.min(1, (2 - d) / 0.6));
+  });
+  const shade = useTransform(
+    offset,
+    (v) => Math.min(1, Math.max(0, Math.abs(v) - (wide ? 0.5 : 0))) * 0.22,
+  );
   const slot = distance(index - current);
-  const front = slot === 0;
+  const front = slot === 0 || (wide && slot === 1);
   return (
     <motion.div
       className={styles.slot}
@@ -68,7 +97,7 @@ function ShopCover({
         data-current={front}
         data-shop={index}
         aria-label={(front ? "Découvrir " : "Afficher ") + shop.name}
-        aria-hidden={Math.abs(slot) > 1}
+        aria-hidden={wide ? !front : Math.abs(slot) > 1}
         tabIndex={front ? 0 : -1}
         onClick={(event) => pick(index, event.currentTarget)}
       >
@@ -79,7 +108,7 @@ function ShopCover({
           fill
           priority={index === 0}
           loading={index === count - 1 || index === 1 ? "eager" : undefined}
-          sizes="(max-width:760px) 60vw, 32vw"
+          sizes="(max-width:760px) 60vw, 19vw"
         />
         <motion.span className={styles.shade} style={{ opacity: shade }} />
         <span className={styles.print}>
@@ -110,6 +139,11 @@ export function ShopDiscovery({
   inspecting: boolean;
 }) {
   const stage = useRef<HTMLElement>(null);
+  const wide = useSyncExternalStore(
+    listenToWidth,
+    () => matchMedia(wideScreen).matches,
+    () => true,
+  );
   const visible = useInView(stage, { amount: 0.28 });
   const reduced = useMotionPreference();
 
@@ -149,8 +183,8 @@ export function ShopDiscovery({
     setTurn((t) => t + by);
   }
   function pick(index: number, source: HTMLElement) {
-    if (index !== current) move(distance(index - current));
-    else open(index, source);
+    if (wide || index === current) open(index, source);
+    else move(distance(index - current));
   }
   return (
     <section
@@ -208,7 +242,7 @@ export function ShopDiscovery({
           }
           if (!reduced) {
             const travel = Math.tanh(
-              delta / (e.currentTarget.clientWidth * 0.32),
+              delta / (e.currentTarget.clientWidth * (wide ? 0.13 : 0.32)),
             );
             spring.jump(p.start + travel);
           }
@@ -220,7 +254,8 @@ export function ShopDiscovery({
             const dx = p.x - e.clientX;
             const speed = Math.abs(dx) / Math.max(1, e.timeStamp - p.time);
             if (
-              Math.abs(dx) > e.currentTarget.clientWidth * 0.12 ||
+              Math.abs(dx) >
+                e.currentTarget.clientWidth * (wide ? 0.06 : 0.12) ||
               speed > 0.11
             )
               move(Math.sign(dx));
@@ -245,6 +280,7 @@ export function ShopDiscovery({
         {shops.map((shop, index) => (
           <ShopCover
             key={shop.name}
+            wide={wide}
             index={index}
             current={current}
             position={reduced ? position : spring}
