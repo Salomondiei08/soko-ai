@@ -1,9 +1,6 @@
 "use client";
 
 import React, { Suspense, useEffect, useRef, useState } from "react";
-import { InteractiveQuestionFlow } from "@/components/studio/InteractiveQuestionFlow";
-import { Setup, PaneToggle } from "@/components/studio/Setup";
-import type { StoreBrief } from "@/lib/store-brief";
 import { useMutation } from "convex/react";
 import { useSearchParams } from "next/navigation";
 import { api } from "../../../convex/_generated/api";
@@ -16,6 +13,7 @@ import {
   Check,
   Smartphone,
   Monitor,
+  ArrowLeft,
   Send,
   Layers,
 } from "lucide-react";
@@ -41,6 +39,26 @@ interface ChatMessage {
   text: string;
 }
 
+interface DiscoveryQuestion {
+  id: string;
+  question: string;
+  why?: string;
+  type: "single" | "multi" | "text";
+  options: string[];
+  placeholder?: string;
+  required?: boolean;
+}
+
+interface DiscoveryResult {
+  understanding: {
+    businessType: string;
+    sector: string;
+    summary: string;
+    known: { label: string; value: string }[];
+  };
+  questions: DiscoveryQuestion[];
+}
+
 const TIMELINE_STEPS = [
   "Analyse du brief commerçant",
   "3 directions artistiques en parallèle",
@@ -54,7 +72,7 @@ export default function HtmlStudioPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#08080A] text-white flex items-center justify-center">
-          <Loader2 className="h-8 w-8 text-blue-500 animate-spin" />
+          <Loader2 className="h-8 w-8 text-purple-500 animate-spin" />
         </div>
       }
     >
@@ -69,6 +87,12 @@ function HtmlStudio() {
 
   const [step, setStep] = useState<"questions" | "workspace">("questions");
   const [landingInput, setLandingInput] = useState(landingPrompt);
+
+  // Flux découverte
+  const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [isLoadingDiscovery, setIsLoadingDiscovery] = useState(false);
+  const [whatsappFallback, setWhatsappFallback] = useState("");
 
   // Variantes / workspace
   const [variants, setVariants] = useState<HtmlVariant[]>([]);
@@ -86,6 +110,25 @@ function HtmlStudio() {
 
   const active = variants[activeIdx];
 
+  // Charge les questions de découverte dès qu'un prompt existe
+  useEffect(() => {
+    if (!landingPrompt || discovery || isLoadingDiscovery) return;
+    setIsLoadingDiscovery(true);
+    fetch("/api/clarify-store", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: landingPrompt }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && data.questions) {
+          setDiscovery({ understanding: data.understanding, questions: data.questions });
+        }
+      })
+      .catch(() => setDiscovery(null))
+      .finally(() => setIsLoadingDiscovery(false));
+  }, [landingPrompt, discovery, isLoadingDiscovery]);
+
   // Timeline de génération : les étapes défilent pendant la génération
   useEffect(() => {
     if (step !== "workspace") return;
@@ -98,24 +141,38 @@ function HtmlStudio() {
     return () => clearInterval(timer);
   }, [step, isGenerating]);
 
-  const [editing, setEditing] = useState(false);
-  const [publishError, setPublishError] = useState(false);
-  const [publishing, setPublishing] = useState(false);
+  const effectivePrompt = landingPrompt || landingInput;
 
-  const generate = async (brief: StoreBrief) => {
-    if (isGenerating) return;
-    const effectivePrompt = brief.prompt;
-    const input = Object.fromEntries(brief.answers.map(a => [a.id, a.answer]));
-    const notes = brief.answers.filter(a => a.answer).map(a => a.question + " " + a.answer).join("\n");
-    const nameAnswer = input.name;
-    const cityAnswer = input.city;
-    const waAnswer = input.whatsapp?.replace(/\D/g, "");
-    setLandingInput(effectivePrompt);
+  const setAnswer = (id: string, value: string) =>
+    setAnswers((prev) => ({ ...prev, [id]: value }));
+
+  const canGenerate = () => {
+    const required = (discovery?.questions || []).filter((q) => q.required);
+    return required.every((q) => (answers[q.id] || "").trim().length > 0);
+  };
+
+  const buildNotes = (): string => {
+    const lines: string[] = [];
+    for (const q of discovery?.questions || []) {
+      const a = answers[q.id];
+      if (a && a !== "Non précisé") lines.push(`- ${q.question} → ${a}`);
+    }
+    if (whatsappFallback) lines.push(`- Numéro WhatsApp du commerçant → ${whatsappFallback}`);
+    return lines.join("\n");
+  };
+
+  /** Lancement de la génération avec timeline, renvoie 3 variantes. */
+  const startGeneration = async () => {
+    if (!effectivePrompt.trim() || isGenerating) return;
     setStep("workspace");
-    setEditing(false);
     setIsGenerating(true);
-    setPublishError(false);
     setTimelineStep(0);
+
+    const notes = buildNotes();
+    const nameAnswer = answers["name"];
+    const waAnswer = [answers["whatsapp"], whatsappFallback].find((v) => v && v.replace(/\D/g, "").length >= 8);
+    const cityAnswer = answers["city"];
+
     const seededMsgs: ChatMessage[] = [{ id: "u0", role: "user", text: effectivePrompt }];
     if (notes) seededMsgs.push({ id: "a-brief", role: "assistant", text: `Merci ! Je code le site à partir de vos réponses :\n${notes}` });
     setMessages(seededMsgs);
@@ -197,10 +254,7 @@ function HtmlStudio() {
   };
 
   const publish = async () => {
-    if (!active || publishing) return;
-    setPublishing(true);
-    setPublishError(false);
-    setPublishedSlug(null);
+    if (!active) return;
     try {
       await saveStoreHtmlMutation({
         slug: active.meta.slug,
@@ -213,26 +267,154 @@ function HtmlStudio() {
       setPublishedSlug(active.meta.slug);
     } catch (err) {
       console.error("Publication Convex:", err);
-      setPublishError(true);
-    } finally {
-      setPublishing(false);
     }
   };
 
   // ── ÉCRAN QUESTIONS DE DÉCOUVERTE ─────────────────────────────────────
   if (step === "questions") {
     return (
-      <Setup title="Studio HTML">
-        <InteractiveQuestionFlow prompt={landingInput} onComplete={generate}/>
-      </Setup>
+      <div className="min-h-screen bg-[#08080A] text-white px-4 py-10">
+        <div className="max-w-3xl mx-auto space-y-8">
+          <div className="flex items-center justify-between">
+            <Link href="/" className="text-xs text-slate-500 hover:text-slate-300 inline-flex items-center gap-1">
+              <ArrowLeft className="h-3 w-3" /> Accueil
+            </Link>
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-bold">
+              <Sparkles className="h-3.5 w-3.5" /> Studio Code — site écrit par l&apos;IA
+            </span>
+          </div>
+
+          <div className="bg-[#101014] border border-white/10 rounded-2xl p-5">
+            <p className="text-[11px] uppercase tracking-widest text-slate-500 mb-2">Votre demande</p>
+            {!landingPrompt && (
+              <textarea
+                rows={2}
+                placeholder="Décrivez votre boutique ici…"
+                value={landingInput}
+                onChange={(e) => setLandingInput(e.target.value)}
+                className="w-full mb-4 rounded-xl bg-black/40 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 resize-none"
+              />
+            )}
+            {landingPrompt && <p className="text-sm text-slate-200 leading-relaxed">{landingPrompt}</p>}
+          </div>
+
+          {isLoadingDiscovery && (
+            <div className="flex items-center gap-3 text-sm text-purple-300 justify-center py-8">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              J&apos;analyse votre besoin et je prépare mes questions…
+            </div>
+          )}
+
+          {discovery && (
+            <div className="space-y-5">
+              <div className="bg-purple-500/10 border border-purple-500/25 rounded-2xl p-4">
+                <p className="text-sm text-purple-100">{discovery.understanding.summary}</p>
+              </div>
+
+              {discovery.questions.map((q, idx) => (
+                <div key={q.id} className="bg-[#101014] border border-white/10 rounded-2xl p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-sm font-semibold text-white">
+                      <span className="text-slate-500 mr-2">{idx + 1}.</span>
+                      {q.question}
+                      {q.required && <span className="text-rose-400 ml-1">*</span>}
+                    </p>
+                  </div>
+                  {q.why && <p className="text-xs text-slate-500">💡 {q.why}</p>}
+
+                  {q.type === "text" ? (
+                    <input
+                      type={q.id === "whatsapp" ? "tel" : "text"}
+                      placeholder={q.placeholder || "Votre réponse…"}
+                      value={answers[q.id] || ""}
+                      onChange={(e) => setAnswer(q.id, e.target.value)}
+                      className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                    />
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {q.options.map((opt) => {
+                        const selected =
+                          q.type === "multi"
+                            ? (answers[q.id] || "").split(" | ").includes(opt)
+                            : answers[q.id] === opt;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => {
+                              if (q.type === "multi") {
+                                const current = (answers[q.id] || "").split(" | ").filter(Boolean);
+                                const next = selected
+                                  ? current.filter((c) => c !== opt)
+                                  : [...current, opt];
+                                setAnswer(q.id, next.join(" | "));
+                              } else {
+                                setAnswer(q.id, opt);
+                              }
+                            }}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition text-left ${
+                              selected
+                                ? "bg-purple-500/20 border-purple-500/50 text-purple-100"
+                                : "bg-white/5 border-white/10 text-slate-300 hover:border-white/25 hover:text-white"
+                            }`}
+                          >
+                            {selected && <Check className="inline h-3 w-3 mr-1 text-purple-400" />}
+                            {opt}
+                          </button>
+                        );
+                      })}
+                      {!q.required && (
+                        <button
+                          type="button"
+                          onClick={() => setAnswer(q.id, "Non précisé")}
+                          className={`px-3.5 py-2 rounded-xl text-xs border transition ${
+                            answers[q.id] === "Non précisé"
+                              ? "bg-white/10 border-white/25 text-white"
+                              : "bg-transparent border-white/10 text-slate-500 hover:text-slate-300"
+                          }`}
+                        >
+                          Non précisé
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {q.id === "whatsapp" && (
+                    <input
+                      type="tel"
+                      placeholder="Ou saisissez votre numéro WhatsApp ici…"
+                      value={whatsappFallback}
+                      onChange={(e) => setWhatsappFallback(e.target.value)}
+                      className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                    />
+                  )}
+                </div>
+              ))}
+
+              <button
+                onClick={startGeneration}
+                disabled={!canGenerate() || isGenerating}
+                className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-bold text-sm transition"
+              >
+                {isGenerating ? (
+                  <><Loader2 className="h-4 w-4 animate-spin" /> Création de 3 designs… (1-2 min)</>
+                ) : (
+                  <><Sparkles className="h-4 w-4" /> Générer 3 designs sur-mesure</>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     );
   }
 
+  // ── WORKSPACE (chat + variantes + timeline) ───────────────────────────
   return (
-    <div className="h-dvh bg-[#08080A] text-white flex flex-col overflow-hidden">
-      <div className="codebar border-b border-white/10 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
+    <div className="h-screen bg-[#08080A] text-white flex flex-col overflow-hidden">
+      <div className="border-b border-white/10 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="h-8 w-8 rounded-lg bg-blue-600 flex items-center justify-center font-black shrink-0">S</span>
+          <span className="h-8 w-8 rounded-lg bg-purple-600 flex items-center justify-center font-black shrink-0">S</span>
           <div className="min-w-0">
             <p className="text-sm font-bold truncate">{active?.meta.storeName || "Génération en cours…"}</p>
             <p className="text-[10px] text-slate-500 font-mono truncate">{active ? `/store/${active.meta.slug}` : "code sur-mesure"}</p>
@@ -248,26 +430,24 @@ function HtmlStudio() {
           </button>
           <button
             onClick={publish}
-            disabled={publishing || isGenerating || !active}
-            className="publish inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs font-bold transition"
+            disabled={isGenerating || !active}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs font-bold transition"
           >
             <Globe className="h-3.5 w-3.5" /> Publier
           </button>
         </div>
       </div>
 
-      {publishError && <p role="alert" className="notice">Publication non confirmée. Veuillez réessayer.</p>}
-      <PaneToggle editing={editing} change={setEditing}/>
       <div className="flex-1 flex min-h-0">
         {/* Chat */}
-        <div className={`w-full lg:w-72 border-r border-white/10 flex flex-col shrink-0 ${editing ? "flex" : "max-lg:hidden"}`}>
+        <div className="w-72 border-r border-white/10 flex flex-col shrink-0 max-sm:hidden">
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.map((m) => (
               <div
                 key={m.id}
                 className={`text-xs leading-relaxed rounded-xl px-3 py-2.5 whitespace-pre-wrap ${
                   m.role === "user"
-                    ? "bg-blue-600/20 border border-blue-500/30 text-blue-100"
+                    ? "bg-purple-600/20 border border-purple-500/30 text-purple-100"
                     : "bg-white/5 border border-white/10 text-slate-200"
                 }`}
               >
@@ -275,7 +455,7 @@ function HtmlStudio() {
               </div>
             ))}
             {isGenerating && (
-              <div className="flex items-center gap-2 text-xs text-blue-300 px-2">
+              <div className="flex items-center gap-2 text-xs text-purple-300 px-2">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" /> L&apos;IA travaille…
               </div>
             )}
@@ -293,12 +473,12 @@ function HtmlStudio() {
                     sendEdit();
                   }
                 }}
-                className="flex-1 rounded-xl bg-black/40 border border-white/10 px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 resize-none max-h-28"
+                className="flex-1 rounded-xl bg-black/40 border border-white/10 px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 resize-none max-h-28"
               />
               <button
                 onClick={sendEdit}
                 disabled={isGenerating || !chatInput.trim()}
-                className="h-9 w-9 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 flex items-center justify-center shrink-0"
+                className="h-9 w-9 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-40 flex items-center justify-center shrink-0"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -307,7 +487,7 @@ function HtmlStudio() {
         </div>
 
         {/* Variantes + timeline + aperçu */}
-        <div className={`flex-1 flex flex-col items-center justify-start overflow-y-auto bg-[#0C0C10] p-4 sm:p-6 min-w-0 ${editing ? "max-lg:hidden" : ""}`}>
+        <div className="flex-1 flex flex-col items-center justify-start overflow-y-auto bg-[#0C0C10] p-4 sm:p-6 min-w-0">
           {variants.length > 1 && (
             <div className="w-full max-w-5xl flex flex-wrap gap-2 justify-center mb-4">
               {variants.map((v, i) => (
@@ -317,7 +497,7 @@ function HtmlStudio() {
                   title={v.description}
                   className={`px-4 py-2 rounded-xl text-xs font-bold border transition inline-flex items-center gap-2 ${
                     i === activeIdx
-                      ? "bg-blue-500/20 border-blue-500/50 text-blue-100"
+                      ? "bg-purple-500/20 border-purple-500/50 text-purple-100"
                       : "bg-white/5 border-white/10 text-slate-300 hover:border-white/25 hover:text-white"
                   }`}
                 >
@@ -347,7 +527,7 @@ function HtmlStudio() {
           {isGenerating && (
             <div className="w-full max-w-md bg-[#101014] border border-white/10 rounded-2xl p-5 my-8 space-y-3">
               <p className="text-sm font-bold inline-flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-blue-400" /> Création de vos designs…
+                <Sparkles className="h-4 w-4 text-purple-400" /> Création de vos designs…
               </p>
               {TIMELINE_STEPS.map((label, i) => {
                 const done = timelineStep > i;
@@ -359,7 +539,7 @@ function HtmlStudio() {
                         done
                           ? "bg-emerald-500/20 text-emerald-400"
                           : current
-                            ? "bg-blue-500/20 text-blue-300"
+                            ? "bg-purple-500/20 text-purple-300"
                             : "bg-white/5 text-slate-600"
                       }`}
                     >
@@ -371,7 +551,7 @@ function HtmlStudio() {
                         i + 1
                       )}
                     </span>
-                    <span className={done ? "text-slate-300" : current ? "text-blue-200 font-semibold" : "text-slate-600"}>
+                    <span className={done ? "text-slate-300" : current ? "text-purple-200 font-semibold" : "text-slate-600"}>
                       {label}
                     </span>
                   </div>
@@ -384,7 +564,7 @@ function HtmlStudio() {
             <>
               <div
                 className="rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-white transition-all"
-                style={deviceMode === "mobile" ? { width: "min(390px, 100%)", height: 720 } : { width: "100%", maxWidth: 1100, height: "80vh" }}
+                style={deviceMode === "mobile" ? { width: 390, height: 720 } : { width: "100%", maxWidth: 1100, height: "80vh" }}
               >
                 <iframe
                   key={`${activeIdx}-${active.html.length}`}
@@ -400,8 +580,7 @@ function HtmlStudio() {
           ) : !isGenerating ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center gap-3">
               <p className="text-sm text-slate-400">Une erreur est survenue pendant la génération.</p>
-              <button className="min-h-11 rounded-xl bg-blue-600 px-4" onClick={() => setStep("questions")}>Revoir mon projet</button>
-              <Link className="py-3 underline" href={`/studio?prompt=${encodeURIComponent(landingInput)}`}>Essayer le studio guidé</Link>
+              <p className="text-xs text-slate-600">Consultez les messages à gauche puis réessayez.</p>
             </div>
           ) : null}
         </div>

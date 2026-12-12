@@ -22,7 +22,6 @@ export interface ApprovalCardQuestion {
   title: ReactNode;
   description?: ReactNode;
   options?: ApprovalCardOption[];
-  required?: boolean;
   multiple?: boolean;
   autoAdvance?: boolean;
   allowCustom?: boolean;

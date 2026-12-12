@@ -13,7 +13,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AgentDisclosure } from "@/components/agents/agent-disclosure";
-
+import { ActionSwapRollText } from "@/components/motion/action-swap-roll";
 import { Button } from "@/components/motion/button";
 import { Checkbox } from "@/components/motion/checkbox";
 import { Input } from "@/components/motion/input";
@@ -116,7 +116,7 @@ function QuestionOptions({
                       : answer.selected.filter((value) => value !== option.value),
                   })
                 }
-                className="min-h-11 rounded-lg px-2 py-1"
+                className="min-h-9 rounded-lg px-1.5 py-1"
               />
             ))}
           </div>
@@ -136,7 +136,7 @@ function QuestionOptions({
                 label={option.label}
                 description={option.description}
                 disabled={disabled || option.disabled}
-                className="min-h-11 rounded-lg px-2 py-1"
+                className="min-h-9 rounded-lg px-1.5 py-1"
               />
             ))}
           </RadioGroup>
@@ -157,7 +157,7 @@ function QuestionOptions({
           className={cn("p-0.5", question.options?.length && "mt-1.5")}
           classNames={{
             field:
-              "h-12 rounded-xl border bg-background/70 focus-within:bg-background",
+              "h-10 rounded-xl border-0 bg-background/70 focus-within:bg-background",
             input: "px-3 text-sm",
           }}
         />
@@ -177,7 +177,7 @@ function ProgressDots({
 }) {
   const reduce = useReducedMotion() ?? false;
   return (
-    <span className="dots flex gap-1.5">
+    <span className="flex gap-1.5">
       <span className="sr-only">{label}</span>
       {ids.map((id, index) => (
         <motion.span
@@ -243,7 +243,7 @@ export function ApprovalCard({
     ? (currentAnswers[question.id] ?? EMPTY_ANSWER)
     : EMPTY_ANSWER;
   const displayTitle = question?.title ?? title ?? t("title");
-
+  const titleKey = question?.id ?? String(status);
   const statusLabel = t(STATUS_MESSAGE[status]);
 
   const clearAutoAdvance = useCallback(() => {
@@ -333,7 +333,9 @@ export function ApprovalCard({
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-start gap-3">
             <h3 className="min-w-0 flex-1 text-base font-medium leading-5 text-foreground">
-              {displayTitle}
+              <ActionSwapRollText value={titleKey}>
+                {displayTitle}
+              </ActionSwapRollText>
             </h3>
             {questionMode && interactive ? (
               multipleQuestions ? (
@@ -427,15 +429,15 @@ export function ApprovalCard({
                   </>
                 ) : null}
                 <Button
-                  size="sm"
+                  size={currentStep === questions.length - 1 ? "sm" : "icon"}
                   aria-label={
                     currentStep === questions.length - 1
                       ? t("submit")
                       : t("nextQuestion")
                   }
-                  disabled={busy || (question?.required !== false && !isAnswered(currentAnswer))}
+                  disabled={busy || !isAnswered(currentAnswer)}
                   onClick={continueQuestion}
-                  className="next-step ml-auto rounded-full"
+                  className="ml-auto rounded-full"
                 >
                   {busy ? (
                     <LoaderCircle className={cn("size-4", !reduce && "animate-spin")} />
@@ -445,7 +447,7 @@ export function ApprovalCard({
                       <ArrowRight className="size-3.5" />
                     </>
                   ) : (
-                    <>{!isAnswered(currentAnswer) && question?.required === false ? "Passer" : "Suivant"} <ArrowRight className="size-4" /></>
+                    <ArrowRight className="size-4" />
                   )}
                 </Button>
               </div>

@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { PromptStep } from "./Setup";
+import { Sparkles, Check, Lightbulb, Send } from "lucide-react";
 import {
   ApprovalCard,
   type ApprovalCardQuestion,
   type ApprovalCardAnswers,
   type ApprovalCardMessages,
 } from "@/components/agents/approval-card";
-
+import { AgentActivity } from "@/components/agents/agent-activity";
 import type {
   DiscoveryQuestion,
   DiscoveryResult,
@@ -24,7 +24,7 @@ type Phase = "describe" | "analyzing" | "asking" | "error";
 
 const frenchApprovalLabels: Partial<ApprovalCardMessages> = {
   title: "Cahier des charges",
-  submit: "Créer la boutique",
+  submit: "Valider & Générer mes 3 modèles",
   nextQuestion: "Question suivante",
   previousQuestion: "Question précédente",
   customPlaceholder: "Autre précision personnalisée...",
@@ -36,14 +36,9 @@ const frenchApprovalLabels: Partial<ApprovalCardMessages> = {
   answered: "Réponse enregistrée",
 };
 
-export function InteractiveQuestionFlow({
-  prompt,
-  onComplete,
-}: InteractiveQuestionFlowProps) {
+export function InteractiveQuestionFlow({ prompt, onComplete }: InteractiveQuestionFlowProps) {
   const initialPrompt = prompt.trim();
-  const [phase, setPhase] = useState<Phase>(
-    initialPrompt ? "analyzing" : "describe",
-  );
+  const [phase, setPhase] = useState<Phase>(initialPrompt ? "analyzing" : "describe");
   const [effectivePrompt, setEffectivePrompt] = useState(initialPrompt);
   const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
@@ -59,23 +54,16 @@ export function InteractiveQuestionFlow({
         body: JSON.stringify({ prompt: text }),
       });
       const data = await res.json();
-      if (
-        !res.ok ||
-        !data.success ||
-        !Array.isArray(data.questions) ||
-        data.questions.length === 0
-      ) {
+      if (!res.ok || !data.success || !Array.isArray(data.questions) || data.questions.length === 0) {
         throw new Error(data.error || "Réponse invalide");
       }
-      setDiscovery({
-        understanding: data.understanding,
-        questions: data.questions,
-      });
+      setDiscovery({ understanding: data.understanding, questions: data.questions });
 
+      // Initialiser les réponses par défaut (présélectionner la 1ère option si présente)
       const initialAnswers: ApprovalCardAnswers = {};
       data.questions.forEach((q: DiscoveryQuestion) => {
         initialAnswers[q.id] = {
-          selected: [],
+          selected: q.options && q.options.length > 0 ? [q.options[0]] : [],
           custom: "",
         };
       });
@@ -112,49 +100,146 @@ export function InteractiveQuestionFlow({
         return {
           id: q.id,
           question: q.question,
-          answer: parts.join(", "),
+          answer: parts.length > 0 ? parts.join(", ") : (q.options[0] || ""),
         };
       }),
     };
     onComplete(brief, discovery.questions);
   };
 
-  if (phase === "describe" || phase === "error") {
+  const AiAvatar = () => (
+    <div className="h-6 w-6 rounded-full bg-zinc-800 text-zinc-200 border border-zinc-700 flex items-center justify-center shrink-0 text-xs font-bold">
+      S
+    </div>
+  );
+
+  // ───────────── PHASE 0 : pas de prompt initial ─────────────
+  if (phase === "describe") {
     return (
-      <PromptStep
-        value={effectivePrompt}
-        onChange={setEffectivePrompt}
-        submit={() => analyze(effectivePrompt.trim())}
-        error={phase === "error"}
-      />
+      <div className="rounded-2xl border border-zinc-800 bg-[#121215] p-5 space-y-3 shadow-xl animate-in fade-in duration-200">
+        <div className="flex items-center gap-2 text-zinc-300 text-xs font-semibold">
+          <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
+          Commençons par votre projet
+        </div>
+        <h4 className="text-sm font-bold text-white">Que vendez-vous et à qui ?</h4>
+        <p className="text-xs text-zinc-400">
+          Décrivez votre commerce en une phrase (ex : &ldquo;Un garbadrome à Marcory qui vend attiéké et thon frit en livraison&rdquo;).
+        </p>
+        <div className="flex gap-2">
+          <input
+            id="discovery-custom-prompt"
+            type="text"
+            value={effectivePrompt}
+            onChange={(e) => setEffectivePrompt(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && effectivePrompt.trim()) {
+                analyze(effectivePrompt.trim());
+              }
+            }}
+            placeholder="Ex : Boutique de mode wax chic pour femmes à Cocody..."
+            className="flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+          />
+          <button
+            type="button"
+            disabled={!effectivePrompt.trim()}
+            onClick={() => analyze(effectivePrompt.trim())}
+            className="px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 text-zinc-950 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+          >
+            <Send className="h-3.5 w-3.5" />
+            <span>Continuer</span>
+          </button>
+        </div>
+      </div>
     );
   }
-  if (phase === "analyzing")
-    return <p role="status">Préparation des questions…</p>;
+
+  // ───────────── PHASE 1 : Analyse IA en cours ─────────────
+  if (phase === "analyzing") {
+    return (
+      <div className="rounded-2xl border border-zinc-800 bg-[#121215] p-4 shadow-xl animate-in fade-in duration-200">
+        <AgentActivity
+          items={[
+            {
+              id: "trace-analyze",
+              type: "trace",
+              kind: "thinking",
+              label: `Analyse du secteur : "${effectivePrompt.slice(0, 50)}..."`,
+              detail: "Identification des spécificités locales, produits et clientèle",
+            },
+          ]}
+          status="working"
+          defaultOpen={true}
+          labels={{
+            thinking: "Analyse de votre activité en cours…",
+          }}
+        />
+      </div>
+    );
+  }
+
+  // ───────────── PHASE ERROR ─────────────
+  if (phase === "error") {
+    return (
+      <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 space-y-3 text-xs">
+        <p className="text-red-300 font-semibold">Je n&apos;ai pas réussi à analyser votre demande.</p>
+        <button
+          id="discovery-retry"
+          type="button"
+          onClick={() => analyze(effectivePrompt)}
+          className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer"
+        >
+          Réessayer
+        </button>
+      </div>
+    );
+  }
 
   if (!discovery) return null;
 
   // Convertir discovery.questions vers ApprovalCardQuestion[]
-  const approvalQuestions: ApprovalCardQuestion[] = discovery.questions.map(
-    (q) => ({
-      id: q.id,
-      title: q.question,
-      description: q.why,
-      required: q.required,
-      multiple: q.type === "multi",
-      autoAdvance: q.type === "single",
-      allowCustom: true,
-      customPlaceholder: q.placeholder || "Autre réponse…",
-      options: q.options.map((opt) => ({
-        value: opt,
-        label: opt,
-      })),
-    }),
-  );
+  const approvalQuestions: ApprovalCardQuestion[] = discovery.questions.map((q) => ({
+    id: q.id,
+    title: q.question,
+    description: q.why ? (
+      <span className="flex items-center gap-1.5 text-xs text-amber-300/80">
+        <Lightbulb className="h-3 w-3 text-amber-400 shrink-0" />
+        {q.why}
+      </span>
+    ) : undefined,
+    multiple: q.type === "multi",
+    autoAdvance: q.type === "single",
+    allowCustom: true,
+    customPlaceholder: q.placeholder || "Préciser une autre réponse personnalisée...",
+    options: q.options.map((opt) => ({
+      value: opt,
+      label: opt,
+    })),
+  }));
 
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
-      <p className="brief">{effectivePrompt}</p>
+      {/* Reformulation intelligente de l'IA */}
+      <div className="flex items-start gap-2.5">
+        <AiAvatar />
+        <div className="flex-1 rounded-2xl bg-[#14151C] border border-white/8 px-4 py-3 text-xs text-slate-200 space-y-2">
+          <p className="leading-relaxed font-medium">{discovery.understanding.summary}</p>
+          {discovery.understanding.known.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {discovery.understanding.known.map((k) => (
+                <span
+                  key={k.label}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[10px]"
+                >
+                  <Check className="h-2.5 w-2.5" />
+                  {k.label} : {k.value}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Approval Card beui pour le questionnaire interactif */}
       <ApprovalCard
         title="Cahier des charges sur-mesure"
         questions={approvalQuestions}
@@ -163,9 +248,9 @@ export function InteractiveQuestionFlow({
         answers={answers}
         onAnswersChange={setAnswers}
         onSubmit={handleSubmit}
-        submitLabel="Créer la boutique"
+        submitLabel="Valider & Concevoir ma boutique"
         labels={frenchApprovalLabels}
-        className="questions"
+        className="rounded-2xl border border-zinc-800 bg-[#121215] p-5 shadow-2xl text-zinc-100"
       />
     </div>
   );

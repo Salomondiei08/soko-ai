@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ClarificationQuestion } from "@/types/store";
-import { ChevronDown, ChevronUp, Check, Edit3 } from "lucide-react";
+import { ChevronDown, ChevronUp, Check, Sparkles, Edit3 } from "lucide-react";
 
 interface WaitingForAnswersCardProps {
   questions: ClarificationQuestion[];
@@ -18,7 +18,7 @@ export function WaitingForAnswersCard({
   const [customText, setCustomText] = useState("");
 
   return (
-    <div className="rounded-2xl border border-[var(--line)] overflow-hidden">
+    <div className="rounded-2xl border border-white/10 bg-[#14151C] overflow-hidden shadow-xl animate-in fade-in duration-200">
       {/* CARD HEADER (SCREENSHOT 2 STYLE) */}
       <button
         type="button"
@@ -26,19 +26,19 @@ export function WaitingForAnswersCard({
         className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-white/2 transition cursor-pointer border-b border-white/6"
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-[var(--ink)]">
-            Détails de la boutique
+          <span className="text-sm font-semibold text-zinc-200">
+            Votre cahier des charges
           </span>
-
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
         </div>
-        <div className="text-[var(--quiet)] hover:text-[var(--ink)] transition">
+        <div className="text-slate-400 hover:text-white transition">
           {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
         </div>
       </button>
 
       {/* CARD BODY WITH QUESTIONS */}
       {!isCollapsed && (
-        <div className="divide-y divide-[var(--line)]">
+        <div className="divide-y divide-white/6">
           {questions.map((q) => {
             const isEditing = activeQuestionId === q.id;
 
@@ -46,10 +46,10 @@ export function WaitingForAnswersCard({
               <div key={q.id} className="p-4 sm:p-5 space-y-2 hover:bg-white/[0.015] transition">
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1 flex-1">
-                    <p className="text-xs font-medium text-[var(--quiet)]">
+                    <p className="text-xs font-medium text-slate-400">
                       {q.question}
                     </p>
-                    <p className="text-sm font-bold text-[var(--ink)]">
+                    <p className="text-sm font-bold text-white tracking-wide">
                       {q.currentAnswer}
                     </p>
                   </div>
@@ -64,7 +64,7 @@ export function WaitingForAnswersCard({
                         setCustomText("");
                       }
                     }}
-                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[var(--quiet)] hover:text-[var(--ink)] text-xs font-medium transition cursor-pointer flex items-center gap-1 shrink-0"
+                    className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white text-xs font-medium transition cursor-pointer flex items-center gap-1 shrink-0"
                     title="Modifier cette réponse"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
@@ -89,7 +89,7 @@ export function WaitingForAnswersCard({
                             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer ${
                               isSelected
                                 ? "bg-white text-zinc-950 shadow-sm font-semibold"
-                                : "bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-[var(--ink)] border border-zinc-800"
+                                : "bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-800"
                             }`}
                           >
                             {isSelected && <Check className="h-3 w-3" />}
@@ -113,7 +113,7 @@ export function WaitingForAnswersCard({
                           }
                         }}
                         placeholder="Ou saisissez une réponse personnalisée..."
-                        className="min-w-0 flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition"
+                        className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition"
                       />
                       <button
                         type="button"
@@ -124,7 +124,7 @@ export function WaitingForAnswersCard({
                             setActiveQuestionId(null);
                           }
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-[var(--wine)] disabled:opacity-30 text-white text-xs font-semibold transition cursor-pointer"
+                        className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-xs font-semibold transition cursor-pointer"
                       >
                         Valider
                       </button>
