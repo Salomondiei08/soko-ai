@@ -40,9 +40,6 @@
 .colophon button,
 .soko .create,
 .scroll-link,
-.look-caption,
-.look-caption button,
-.look-arrows,
 .collection strong,
 .prompt-actions {
   display: flex;
@@ -174,122 +171,12 @@
   font-size: 15px;
   font-weight: 500;
 }
-.lookbook {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #ab6e42;
-  touch-action: pan-y pinch-zoom;
-}
-.plate,
-.lookbook:after {
-  position: absolute;
-  inset: 0;
-}
-.plate {
-  opacity: 0;
-  transition: opacity 0s 0.92s;
-}
-.plate img,
 .sample-photo img {
   object-fit: cover;
   object-position: 50% 30%;
 }
-.plate[data-active="true"] {
-  opacity: 1;
-  z-index: 1;
-  transition: none;
-  animation: print-in 0.9s var(--in-out) both;
-}
-.plate[data-active="true"][data-reverse="true"] {
-  animation-name: print-back;
-}
-.plate[data-active="true"] img {
-  animation: develop 1.5s var(--out) both;
-}
-.lookbook:after {
-  content: "";
-  z-index: 2;
-  background: linear-gradient(transparent 59%, #14070012 66%, #130600bb);
-  pointer-events: none;
-}
-.look-caption,
-.look-track {
-  position: absolute;
-  z-index: 3;
-  left: 7%;
-  right: 7%;
-  color: white;
-}
-.look-caption {
-  bottom: 54px;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-end;
-}
-.look-caption > div:first-child button {
-  font: 400 clamp(38px, 3.65vw, 74px)/1.04 var(--display);
-  letter-spacing: -0.025em;
-  gap: 12px;
-}
-.look-caption p {
-  margin-top: 8px;
-  font-size: 16px;
-  animation: caption 0.6s var(--out) both;
-}
-.look-arrows {
-  gap: 10px;
-}
-.look-arrows button {
-  width: 48px;
-  height: 48px;
-  border: 1px solid #ffffffaf;
-  border-radius: 50%;
-  justify-content: center;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.look-arrows svg {
-  width: 21px;
-}
-.look-track {
-  bottom: 30px;
-  height: 2px;
-  display: flex;
-  gap: 6px;
-}
-.look-track span {
-  background: #fff6;
-  flex: 1;
-}
-.look-track span[data-past="true"] {
-  background: white;
-}
-.look-track i {
-  display: block;
-  height: 100%;
-  background: white;
-  transform-origin: left;
-  animation: look-duration 7s linear both;
-}
-@keyframes look-duration {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.lookbook[data-paused="true"] .look-track i,
-.soko:has(.composer textarea:focus:not(:placeholder-shown)) .look-track i {
-  animation-play-state: paused;
-}
-.look-arrows .play-look {
-  border: none;
-}
-.look-arrows .play-look svg {
-  width: 17px;
+.cover {
+  overflow: clip;
 }
 .mast .mobile-links {
   display: none;
@@ -316,30 +203,6 @@
     border: 0;
     padding-inline: 5px;
   }
-  .look-arrows {
-    gap: 1px;
-  }
-  .look-caption {
-    left: 5%;
-    right: 5%;
-    gap: 2px;
-  }
-}
-@media (max-width: 365px) {
-  .look-caption > div:first-child button svg {
-    display: none;
-  }
-  .look-arrows button {
-    border: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .look-arrows .play-look {
-    display: none;
-  }
-}
-.soko .lookbook button:focus-visible {
-  outline-color: white;
 }
 .collection {
   padding: clamp(68px, 8vw, 150px) var(--margin);
@@ -434,9 +297,26 @@
   caret-color: var(--ember);
   scroll-margin: 12px;
 }
-.composer textarea::placeholder {
+.prompt-input {
+  position: relative;
+  overflow: hidden;
+}
+.prompt-input textarea::placeholder {
+  color: transparent;
+}
+.prompt-hint {
+  position: absolute;
+  inset: 0 6px;
+  pointer-events: none;
   color: var(--muted);
-  opacity: 0.9;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.45;
+  animation: caption 0.5s var(--out) both;
+}
+@media (max-width: 900px) {
+  .prompt-hint {
+    font-size: 16px;
+  }
 }
 .prompt-actions {
   margin-top: 10px;
@@ -482,22 +362,6 @@
     transform: translateY(115%);
   }
 }
-@keyframes print-in {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes print-back {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
 @keyframes develop {
   from {
     transform: scale(1.12);
@@ -524,10 +388,6 @@
   .scroll-link:hover svg {
     transform: translateY(4px);
   }
-  .look-arrows button:hover {
-    color: #211911;
-    background: white;
-  }
   .collection button:hover img {
     transform: scale(1.065);
   }
@@ -545,9 +405,6 @@
   }
   .cover-copy p {
     max-width: 95%;
-  }
-  .look-caption > div:first-child button {
-    font-size: 34px;
   }
 }
 @media (max-width: 760px) {
@@ -596,30 +453,6 @@
     gap: 22px;
     padding-inline: 20px;
   }
-  .lookbook {
-    height: min(116vw, 78svh);
-    min-height: 360px;
-  }
-  .look-caption {
-    bottom: 38px;
-  }
-  .look-track {
-    bottom: 19px;
-  }
-  .look-arrows button {
-    width: 44px;
-    height: 44px;
-  }
-  .look-arrows {
-    gap: 6px;
-  }
-  .look-caption p {
-    font-size: 14px;
-  }
-  .look-caption > div:first-child button {
-    font-size: clamp(27px, 8vw, 42px);
-    gap: 4px;
-  }
   .collection-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px 12px;
@@ -658,9 +491,6 @@
     scroll-behavior: auto !important;
   }
 }
-.plate:not(:first-child) img {
-  object-position: 50% 0;
-}
 
 @media (max-width: 900px) {
   .composer {
@@ -694,5 +524,339 @@
   }
   .prompt-examples {
     gap: 0 10px;
+  }
+}
+/* The focused sheet and storefront share the same foreground plane. */
+body:has(.center-stage[open]) {
+  overflow: hidden;
+}
+.soko .center-stage {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  max-width: 95vw;
+  max-height: 92dvh;
+  box-shadow: 0 40px 100px -20px #1e0d0766;
+  overscroll-behavior: contain;
+}
+.shop-stage {
+  width: min(1010px, 92vw);
+}
+.prompt-stage {
+  width: min(760px, 92vw);
+}
+.center-stage::backdrop {
+  background: #1b100a80;
+  backdrop-filter: blur(14px) saturate(0.7);
+  animation: scrim-in 0.5s var(--out) both;
+}
+.center-stage[data-closing="true"]::backdrop {
+  animation: scrim-out 0.3s var(--out) both;
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes scrim-out {
+  to {
+    opacity: 0;
+  }
+}
+.stage-content {
+  position: relative;
+}
+.stage-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 44px;
+  height: 44px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  transition:
+    transform 0.25s var(--out),
+    background-color 0.2s,
+    color 0.2s;
+}
+.focus-sheet {
+  padding: clamp(30px, 4vw, 55px);
+}
+.focus-sheet h2 {
+  font: 400 clamp(44px, 5vw, 78px)/1.08 var(--display);
+  letter-spacing: -0.04em;
+  padding: 0 16px 28px 0;
+}
+.focus-sheet h2 em {
+  font-style: normal;
+  color: var(--ember);
+}
+
+.focus-sheet .guided-studio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.focus-sheet .composer {
+  animation: caption 0.5s 0.08s var(--out) backwards;
+}
+.focus-sheet .prompt-examples {
+  animation: caption 0.5s 0.14s var(--out) backwards;
+}
+.utilities .studio-trigger {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  width: auto;
+  gap: 16px;
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 50px;
+  padding: 0 19px 0 22px;
+  font-size: 15px;
+  font-weight: 580;
+  transition:
+    transform 0.15s var(--out),
+    box-shadow 0.25s var(--out);
+}
+.studio-trigger::before,
+.soko .create::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: var(--ember);
+  z-index: -1;
+  transform: translateY(103%);
+  transition: transform 0.25s var(--out);
+  border-radius: 45% 45% 0 0;
+}
+.studio-arrow {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+}
+.studio-arrow svg {
+  position: absolute;
+  transition: transform 0.25s var(--out);
+}
+.studio-arrow svg:last-child {
+  transform: translate(-120%, 120%);
+}
+.soko .create {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.soko .create::before {
+  background: var(--ink);
+}
+.composer {
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.25s var(--out);
+}
+.mast nav a {
+  position: relative;
+}
+.mast nav a:after {
+  content: "";
+  height: 1px;
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: currentColor;
+  transition: transform 0.25s var(--out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-trigger:hover::before,
+  .soko .create:hover::before {
+    transform: translateY(0);
+    border-radius: 0;
+  }
+  .studio-trigger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px -6px #761f1b80;
+  }
+  .studio-trigger:hover .studio-arrow svg:first-child {
+    transform: translate(120%, -120%);
+  }
+  .studio-trigger:hover .studio-arrow svg:last-child {
+    transform: translate(0);
+  }
+  .stage-close:hover {
+    transform: rotate(90deg);
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .mast nav a:hover:after {
+    transform: scaleX(1);
+  }
+  .cover .composer:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 12px 34px #50260b12,
+      0 0 0 3px color-mix(in srgb, var(--ember) 12%, transparent);
+  }
+}
+.utilities .studio-trigger:active,
+.stage-close:active {
+  transform: scale(0.96);
+}
+@media (max-width: 760px) {
+  .mast .utilities .studio-trigger {
+    min-width: 44px;
+    padding: 0 12px;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .focus-sheet {
+    padding: 62px 20px 18px;
+  }
+  .focus-sheet h2 {
+    font-size: min(12.3vw, 62px);
+    padding: 0 0 20px;
+  }
+  .focus-sheet .prompt-examples {
+    gap: 0 13px;
+  }
+  .stage-close {
+    top: 10px;
+    right: 10px;
+  }
+  .soko .center-stage {
+    max-height: 92dvh;
+  }
+}
+@media (max-width: 365px) {
+  .mast .utilities .studio-trigger {
+    padding-inline: 9px;
+  }
+  .mast .signature {
+    font-size: 23px;
+  }
+  .mast .signature svg {
+    width: 26px;
+  }
+  .focus-sheet {
+    padding-inline: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .center-stage::backdrop,
+  .center-stage[data-closing="true"]::backdrop {
+    animation: none;
+  }
+  .soko .cover .composer:hover,
+  .studio-trigger:hover,
+  .stage-close:hover {
+    transform: none;
+  }
+}
+
+.focus-sheet .prompt-examples {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0 0;
+}
+.focus-sheet .prompt-examples button {
+  font-size: 14px;
+  font-weight: 530;
+  text-align: left;
+  text-decoration: none;
+}
+.example-cover {
+  display: block;
+  overflow: hidden;
+  position: relative;
+  border-radius: 8px;
+  aspect-ratio: 1.38;
+  margin-bottom: 8px;
+  transition:
+    transform 0.25s var(--out),
+    box-shadow 0.25s var(--out);
+}
+.example-cover img {
+  object-fit: cover;
+  object-position: 50% 35%;
+  transition: transform 0.5s var(--out);
+}
+.focus-sheet button[aria-pressed="true"] .example-cover {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+.focus-sheet .prompt-examples button:active .example-cover {
+  transform: scale(0.965);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .focus-sheet .prompt-examples button:hover .example-cover {
+    transform: translateY(-5px) rotate(-1.5deg);
+    box-shadow: 0 6px 12px #35190b22;
+  }
+  .focus-sheet .prompt-examples button:hover img {
+    transform: scale(1.08);
+  }
+}
+@media (max-width: 660px) {
+  .focus-sheet .prompt-examples {
+    display: flex;
+    gap: 14px;
+    overflow: auto;
+    flex-wrap: nowrap;
+    scroll-snap-type: x proximity;
+    margin: 12px -6px 0;
+    padding: 8px 6px;
+    scrollbar-width: thin;
+  }
+  .focus-sheet .prompt-examples button {
+    flex: 0 0 28%;
+    min-width: 95px;
+    scroll-snap-align: start;
+    font-size: 13px;
+  }
+  .focus-sheet .guided-studio {
+    margin-top: 0;
+  }
+  .focus-sheet .prompt-hint {
+    max-height: 100%;
+    overflow: hidden;
+  }
+}
+@media (max-height: 620px) {
+  .focus-sheet {
+    padding-top: 22px;
+    padding-bottom: 12px;
+  }
+  .focus-sheet h2 {
+    font-size: 34px;
+    padding-bottom: 14px;
+  }
+  .focus-sheet .composer textarea {
+    height: 5em;
+    min-height: 4.5em;
+  }
+  .focus-sheet .prompt-examples {
+    display: none;
   }
 }

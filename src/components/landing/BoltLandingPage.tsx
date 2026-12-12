@@ -1,18 +1,19 @@
 "use client";
 
-import { useInView } from "motion/react";
+import { useMotionPreference } from "./useMotionPreference";
+import { motion } from "motion/react";
+import { ShopDiscovery, ShopPreview } from "./ShopDiscovery";
+import { shops, shopForPrompt, wrap, distance } from "./shop-examples";
 import { useEffect, useRef, useState } from "react";
+import { CenterStage } from "./CenterStage";
 import { Signature } from "./Signature";
 import Image from "next/image";
 import { useTheme } from "next-themes";
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Menu,
-  Pause,
-  Play,
   Moon,
   Sun,
   X,
@@ -20,132 +21,6 @@ import {
 import { ShoppingDemo } from "./ShoppingDemo";
 import "@fontsource/instrument-serif/latin-400.css";
 import "./soko.css";
-
-const shops = [
-  [
-    "Naya Studio",
-    "Mode",
-    "naya.webp",
-    "Une boutique de robes en wax à Dakar, avec des photos en pleine page, paiement Wave et livraison aux Almadies.",
-  ],
-  [
-    "Aya",
-    "Beauté",
-    "skincare_aya.jpg",
-    "Des soins naturels au karité à Abidjan. Je veux un catalogue aux tons crème et des commandes par WhatsApp.",
-  ],
-  [
-    "Dakar Club",
-    "Sneakers",
-    "sneaker_dakar.jpg",
-    "Une sélection de sneakers à Dakar, avec un choix de pointures et le paiement à la livraison.",
-  ],
-  [
-    "Mono",
-    "High-tech",
-    "prod_headphones.jpg",
-    "Des casques et accessoires audio à Cotonou, avec des fiches techniques et le paiement par Mobile Money.",
-  ],
-  [
-    "Atelier Baobab",
-    "Maroquinerie",
-    "prod_bag.jpg",
-    "Une maison de maroquinerie à Abidjan, des sacs en cuir et un paiement par Wave.",
-  ],
-];
-
-const looks = [
-  [
-    "naya.webp",
-    "Blouse Éclat",
-    "Blouse rouge à volants et boucles d’oreilles dorées",
-  ],
-  ["piece-2.webp", "Ensemble Sira", "Tailleur en lin crème"],
-  ["piece-3.webp", "Top Nola", "Haut asymétrique en tissu imprimé"],
-];
-
-function Lookbook({ open }: { open: () => void }) {
-  const [frame, setFrame] = useState({ index: 0, direction: 1 });
-  const touch = useRef(0);
-  const carousel = useRef<HTMLElement>(null);
-  const visible = useInView(carousel, { amount: 0.35 });
-  const [paused, setPaused] = useState(false);
-  const move = (direction: number, manual = true) => {
-    if (manual) setPaused(true);
-    setFrame(({ index }) => ({
-      index: (index + direction + looks.length) % looks.length,
-      direction,
-    }));
-  };
-  return (
-    <section
-      ref={carousel}
-      data-paused={paused || !visible}
-      className="lookbook"
-      aria-label="Collection Naya Studio"
-      aria-roledescription="carrousel"
-      onTouchStart={(e) => {
-        touch.current = e.touches[0].clientX;
-      }}
-      onTouchEnd={(e) => {
-        const delta = touch.current - e.changedTouches[0].clientX;
-        if (Math.abs(delta) > 55) move(Math.sign(delta));
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") move(-1);
-        if (e.key === "ArrowRight") move(1);
-      }}
-    >
-      {looks.map(([src, , alt], i) => (
-        <div
-          key={src}
-          className="plate"
-          data-active={i === frame.index}
-          data-reverse={frame.direction < 0}
-          aria-hidden={i !== frame.index}
-        >
-          <Image
-            src={"/templates/" + src}
-            fill
-            priority={i === 0}
-            sizes="(max-width: 760px) 100vw, 51vw"
-            alt={alt}
-          />
-        </div>
-      ))}
-      <div className="look-caption">
-        <div aria-live={paused ? "polite" : "off"} aria-atomic="true">
-          <button onClick={open} aria-label="Utiliser le modèle Naya Studio">
-            Naya Studio <ArrowUpRight size={21} />
-          </button>
-          <p key={frame.index}>{looks[frame.index][1]}</p>
-        </div>
-        <div className="look-arrows">
-          <button
-            className="play-look"
-            aria-label={paused ? "Reprendre le défilé" : "Suspendre le défilé"}
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? <Play /> : <Pause />}
-          </button>
-          <button aria-label="Photo précédente" onClick={() => move(-1)}>
-            <ArrowLeft />
-          </button>
-          <button aria-label="Photo suivante" onClick={() => move(1)}>
-            <ArrowRight />
-          </button>
-        </div>
-      </div>
-      <div className="look-track" aria-hidden="true">
-        {looks.map(([src], i) => (
-          <span key={src} data-past={i < frame.index}>
-            {i === frame.index && <i onAnimationEnd={() => move(1, false)} />}
-          </span>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function BoltLandingPage({
   studio,
@@ -155,9 +30,23 @@ export function BoltLandingPage({
   const { resolvedTheme, setTheme } = useTheme();
   const [menu, setMenu] = useState(false);
   const [prompt, setPrompt] = useState("");
+  const [turn, setTurn] = useState(0);
+  function updatePrompt(next: string, fromExample = false) {
+    const match = shopForPrompt(next);
+    if (match !== -1 && (fromExample || match !== shopForPrompt(prompt))) {
+      setTurn((t) => t + distance(match - t));
+    }
+    setPrompt(next);
+  }
   const promptHint = "Décris ta boutique en quelques mots.";
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
+  const expanded = useRef<HTMLTextAreaElement>(null);
+  const [source, setSource] = useState<HTMLElement | null>(null);
+  function focusStudio(element: HTMLElement) {
+    setMenu(false);
+    setSource(element);
+  }
   useEffect(() => {
     if (
       !location.hash &&
@@ -167,15 +56,120 @@ export function BoltLandingPage({
       input.current?.focus({ preventScroll: true });
     }
   }, []);
-  const isExample = shops.some((shop) => shop[3] === prompt);
+  const [preview, setPreview] = useState<{
+    index: number;
+    source: HTMLElement;
+  } | null>(null);
+  const reduced = useMotionPreference();
+  const isExample = shops.some((shop) => shop.brief === prompt);
+  function explore(index: number, source: HTMLElement) {
+    setPreview({ index, source });
+  }
   function start(value?: string) {
     if (value !== undefined) {
       if (!isExample) setDraft(prompt);
-      setPrompt(value);
+      updatePrompt(value, true);
     }
-    input.current?.setCustomValidity("");
-    input.current?.focus({ preventScroll: true });
-    input.current?.form?.scrollIntoView({ block: "nearest" });
+    const field = expanded.current ?? input.current;
+    field?.setCustomValidity("");
+    field?.focus({ preventScroll: true });
+    if (!expanded.current)
+      field?.form?.scrollIntoView({
+        block: "nearest",
+        behavior: reduced ? "auto" : "smooth",
+      });
+  }
+  function composer(focused: boolean) {
+    return (
+      <>
+        <form
+          className="composer"
+          action={studio}
+          onSubmit={(e) => {
+            if (!prompt.trim()) {
+              e.preventDefault();
+              const field = focused ? expanded.current : input.current;
+              field?.setCustomValidity(promptHint);
+              field?.reportValidity();
+              field?.focus();
+            }
+          }}
+        >
+          <div className="prompt-input">
+            {!prompt && (
+              <span className="prompt-hint" aria-hidden="true" key={turn}>
+                {shops[wrap(turn)].hint}
+              </span>
+            )}
+            <textarea
+              id={focused ? "center-prompt" : "prompt"}
+              rows={focused ? 4 : 3}
+              ref={focused ? expanded : input}
+              onClick={
+                focused ? undefined : (e) => focusStudio(e.currentTarget)
+              }
+              required
+              maxLength={2000}
+              name="prompt"
+              placeholder={shops[wrap(turn)].hint}
+              value={prompt}
+              onChange={(e) => {
+                e.target.setCustomValidity("");
+                updatePrompt(e.target.value);
+              }}
+              onInvalid={(e) => e.currentTarget.setCustomValidity(promptHint)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing &&
+                  matchMedia("(pointer:fine)").matches
+                ) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
+            />
+          </div>
+          <div className="prompt-actions">
+            {prompt && (
+              <button
+                type="button"
+                className="reset-brief"
+                onClick={() => start(isExample ? draft : "")}
+              >
+                {isExample && draft ? "Annuler" : "Effacer"}
+              </button>
+            )}
+            <button className="create">
+              Créer ma boutique <ArrowRight size={19} />
+            </button>
+          </div>
+        </form>
+        <div
+          className="prompt-examples"
+          role="group"
+          aria-label="Exemples de descriptions"
+        >
+          {!focused && <span>Essayer</span>}
+          {shops.slice(0, focused ? 5 : 3).map(({ category, brief, cover }) => (
+            <button
+              type="button"
+              key={category}
+              aria-pressed={prompt === brief}
+              onClick={() => start(brief)}
+            >
+              {focused && (
+                <span className="example-cover">
+                  <Image src={cover} alt="" fill sizes="135px" />
+                </span>
+              )}
+              {category}
+            </button>
+          ))}
+        </div>
+      </>
+    );
   }
   return (
     <div className="soko" id="hero">
@@ -205,9 +199,17 @@ export function BoltLandingPage({
             <Sun size={20} />
             <Moon size={20} />
           </button>
-          <a href="/studio">
-            Studio <ArrowUpRight size={18} />
-          </a>
+          <button
+            className="studio-trigger"
+            aria-haspopup="dialog"
+            onClick={(e) => focusStudio(e.currentTarget)}
+          >
+            <span>Studio</span>
+            <span className="studio-arrow">
+              <ArrowUpRight size={17} />
+              <ArrowUpRight size={17} />
+            </span>
+          </button>
           <button
             className="mobile-links"
             aria-label="Menu"
@@ -236,94 +238,51 @@ export function BoltLandingPage({
                 Une phrase suffit. Soko crée ta vitrine avec ton catalogue, tes
                 prix en FCFA et les commandes WhatsApp.
               </p>
-              <form
-                className="composer"
-                action={studio}
-                onSubmit={(e) => {
-                  if (!prompt.trim()) {
-                    e.preventDefault();
-                    input.current?.setCustomValidity(promptHint);
-                    input.current?.reportValidity();
-                    input.current?.focus();
-                  }
-                }}
-              >
-                <textarea
-                  id="prompt"
-                  rows={3}
-                  ref={input}
-                  required
-                  maxLength={2000}
-                  name="prompt"
-                  placeholder="Je vends des robes en wax à Dakar, avec livraison et paiement par Wave…"
-                  value={prompt}
-                  onChange={(e) => {
-                    e.target.setCustomValidity("");
-                    setPrompt(e.target.value);
-                  }}
-                  onInvalid={(e) =>
-                    e.currentTarget.setCustomValidity(promptHint)
-                  }
-                  onKeyDown={(e) => {
-                    if (
-                      e.key === "Enter" &&
-                      !e.shiftKey &&
-                      !e.nativeEvent.isComposing &&
-                      matchMedia("(pointer:fine)").matches
-                    ) {
-                      e.preventDefault();
-                      e.currentTarget.form?.requestSubmit();
-                    }
-                  }}
-                />
-
-                <div className="prompt-actions">
-                  {prompt && (
-                    <button
-                      type="button"
-                      className="reset-brief"
-                      onClick={() => start(isExample ? draft : "")}
-                    >
-                      {isExample && draft ? "Annuler" : "Effacer"}
-                    </button>
-                  )}
-                  <button className="create">
-                    Créer ma boutique <ArrowRight size={19} />
-                  </button>
-                </div>
-              </form>
-              <div
-                className="prompt-examples"
-                role="group"
-                aria-label="Exemples de descriptions"
-              >
-                <span>Essayer</span>
-                {shops.slice(0, 3).map(([, category, , brief]) => (
-                  <button
-                    type="button"
-                    key={category}
-                    aria-pressed={prompt === brief}
-                    onClick={() => start(brief)}
-                  >
-                    {category}
-                  </button>
-                ))}
-              </div>
+              {composer(false)}
             </div>
             <a className="scroll-link" href="#showcase">
               <ArrowDown size={18} /> Explorer les boutiques
             </a>
           </div>
-          <Lookbook open={() => start(shops[0][3])} />
+          <ShopDiscovery
+            turn={turn}
+            setTurn={setTurn}
+            editing={!!prompt.trim()}
+            open={explore}
+            inspecting={!!preview || !!source}
+          />
         </div>
         <section id="showcase" className="collection">
           <h2>Choisis ton univers.</h2>
           <div className="collection-grid">
-            {shops.map(([name, category, src, brief], i) => (
-              <button key={name} onClick={() => start(brief)}>
+            {shops.map(({ name, category, cover }, i) => (
+              <motion.button
+                key={name}
+                onClick={(event) => explore(i, event.currentTarget)}
+                initial={false}
+                whileInView={{
+                  opacity: 1,
+                  transform: "translateY(0) rotate(0deg)",
+                }}
+                viewport={{ once: true, amount: 0.1 }}
+                style={
+                  reduced
+                    ? {}
+                    : {
+                        opacity: 0,
+                        transform:
+                          "translateY(44px) rotate(" + (i - 2) * 2 + "deg)",
+                      }
+                }
+                transition={{
+                  duration: 0.6,
+                  delay: i * 0.065,
+                  ease: [0.23, 1, 0.32, 1],
+                }}
+              >
                 <span className="sample-photo">
                   <Image
-                    src={"/templates/" + (i === 0 ? "piece-1.webp" : src)}
+                    src={i === 0 ? "/templates/piece-1.webp" : cover}
                     alt=""
                     fill
                     sizes="(max-width:760px) 70vw, 22vw"
@@ -334,11 +293,11 @@ export function BoltLandingPage({
                   <ArrowUpRight size={20} />
                 </strong>
                 <span>{category}</span>
-              </button>
+              </motion.button>
             ))}
           </div>
         </section>
-        <ShoppingDemo onStart={() => start(shops[0][3])} />
+        <ShoppingDemo onStart={() => start(shops[0].brief)} />
       </main>
       <footer className="colophon">
         <Signature />
@@ -351,6 +310,41 @@ export function BoltLandingPage({
           Créer ma boutique <ArrowUpRight size={18} />
         </button>
       </footer>
+      {source && (
+        <CenterStage
+          kind="prompt"
+          source={source}
+          titleId="focus-title"
+          close={() => setSource(null)}
+        >
+          <div className="focus-sheet">
+            <h2 id="focus-title">
+              <label htmlFor="center-prompt">
+                Décris ta boutique<em>.</em>
+              </label>
+            </h2>
+            {composer(true)}
+            <a
+              href={
+                prompt.trim()
+                  ? "/studio?prompt=" + encodeURIComponent(prompt.trim())
+                  : "/studio"
+              }
+              className="guided-studio"
+            >
+              Studio guidé <ArrowUpRight size={16} />
+            </a>
+          </div>
+        </CenterStage>
+      )}
+      {preview && (
+        <ShopPreview
+          shop={shops[preview.index]}
+          source={preview.source}
+          close={() => setPreview(null)}
+          onApply={() => start(shops[preview.index].brief)}
+        />
+      )}
     </div>
   );
 }

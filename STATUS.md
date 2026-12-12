@@ -1,12 +1,14 @@
 # Soko
 
 ## Current Focus
-Start a storefront from one description on the homepage.
+Make the description and shop examples work together from the first interaction.
 
 ## Branch
 main
 
 ## Done
+Typing a recognized product brings one of five shop examples forward. Drag or use the arrows to browse. Each cover opens a product spread with sample prices and an editable description. The Studio button and prompt open a centered editor. Escape and outside clicks preserve the draft. Visitors can still type immediately on desktop and press Enter.
+
 The homepage opens with an editable prompt, desktop focus and example descriptions. Visitors can restore their draft after trying an example. The first studio step offers a shortcut past the questionnaire.
 
 Storefront layout, catalog and checkout now respond to the width of the preview. Removed the decorative notch that obscured the delivery notice.
@@ -28,6 +30,8 @@ Verify generation with a configured provider. Replace sample inventory, prices a
 No model provider key is configured locally. The guided studio uses sample content. Live orders, publishing and payment processing remain unverified.
 
 ## Last Verified
+2026-12-12. Production build, changed-file lint, discovery checks and four guided catalog cases passed. Browser checks covered 320 to 1440 pixel layouts, dark and light themes, dragging, hover, focused prompt, outside clicks, Escape, photo changes, draft restoration and reduced motion. Submitting from the centered field reached a Dakar store preview with Wave using the local sample generator. No publishing or payments.
+
 2026-12-12. Checked 320, 390 and 1440 pixel layouts, keyboard submission, whitespace rejection, example undo and skipping questions through to fashion and skincare previews with local sample generation. Production build and four catalog tests passed. Changed-file lint reported five existing React studio warnings and zero errors. Provider generation remains unverified.
 
 2026-12-12. Rechecked desktop and embedded phone previews after fixing the compressed shop header. Added a dress to the cart and verified the 49,500 FCFA checkout total inside the phone without submitting. TypeScript and production build passed. The responsive changes passed lint with 14 warnings and zero errors.

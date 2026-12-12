@@ -1,11 +1,11 @@
 "use client";
 
+import { useMotionPreference } from "./useMotionPreference";
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   motion,
   useInView,
-  useReducedMotion,
   AnimatePresence,
 } from "motion/react";
 import {
@@ -54,7 +54,7 @@ export function ShoppingDemo({ onStart }: { onStart: () => void }) {
   const example = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const inView = useInView(stage, { amount: 0.38 });
-  const reduced = useReducedMotion();
+  const reduced = useMotionPreference();
   const [mode, setMode] = useState<"playing" | "paused" | "manual" | "ended">(
     "playing",
   );
