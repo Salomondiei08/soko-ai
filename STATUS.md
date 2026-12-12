@@ -1,12 +1,14 @@
 # Soko
 
 ## Current Focus
-Keep typography legible from the animated homepage through store creation and checkout.
+Connect the fashion lookbook, guided shop creation and live storefront preview.
 
 ## Branch
 main
 
 ## Done
+Rebuilt the homepage with a full-height lookbook, custom wordmark, Instrument Serif and DM Sans. Five shop examples open an editable brief. The lookbook has timed transitions, pause, arrows, touch gestures and reduced-motion support. Guided setup pairs the brief with campaign photography. A narrower editor sidebar leaves more room for the live store.
+
 Local DM Sans and Playfair Display now cover the interface and editorial headings. The animated phrase moves as a unit. Store themes resolve their saved font families locally. Narrow layouts keep amounts together and both code studios accept briefs from direct visits.
 
 The walkthrough plays once as it enters view. Four fashion photographs fan out, the featured image becomes the checkout thumbnail, and the order appears as a message. Visitors can pause, replay or take over at any point. Reduced motion keeps manual controls.
@@ -22,6 +24,8 @@ Verify generation with a configured provider. Replace sample inventory, prices a
 No model provider key is configured locally. The guided studio uses sample content. Live orders, publishing and payment processing remain unverified.
 
 ## Last Verified
+2026-12-12. Production build, TypeScript, changed-file lint and four guided sample tests passed. Browser checks covered the cover in both themes, 320 and 390 pixel layouts, desktop screens up to 1440 pixels, pause and previous photo, mobile navigation, brief selection, fashion and skincare setup, and desktop and phone previews. No publishing or transactions.
+
 2026-12-12. Production build, TypeScript, font and contrast assertions and four guided catalog tests passed. Changed files had 17 lint warnings and no errors. Browser checks covered 320, 390 and 1440 pixel layouts, both code studio entry forms, the guided fashion storefront and a 49,500 FCFA checkout preview. No order was submitted.
 
 2026-12-12. Production build, TypeScript and component lint passed. Reviewed the desktop sequence frame by frame, checked mobile pause and replay at 390px and completed the manual path with reduced motion at 320px. The local capture is in .repro/soko-walkthrough.mp4.

@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Sparkles, Lightbulb, Send } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import {
   ApprovalCard,
   type ApprovalCardQuestion,
   type ApprovalCardAnswers,
   type ApprovalCardMessages,
 } from "@/components/agents/approval-card";
-import { AgentActivity } from "@/components/agents/agent-activity";
+
 import { suggestedOptions } from "@/lib/store-brief";
 import type {
   DiscoveryQuestion,
@@ -120,94 +120,48 @@ export function InteractiveQuestionFlow({
     onComplete(brief, discovery.questions);
   };
 
-  // ───────────── PHASE 0 : pas de prompt initial ─────────────
   if (phase === "describe") {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-[#121215] p-5 space-y-3 shadow-xl animate-in fade-in duration-200">
-        <div className="flex items-center gap-2 text-zinc-300 text-sm font-semibold">
-          <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
-          Commençons par votre projet
-        </div>
-        <h4 className="text-base font-semibold text-white">
-          Que vendez-vous et à qui ?
-        </h4>
-        <p className="text-sm text-zinc-400">
-          Décrivez votre commerce en une phrase (ex : &ldquo;Un garbadrome à
-          Marcory qui vend attiéké et thon frit en livraison&rdquo;).
-        </p>
-        <div className="flex flex-col sm:flex-row gap-2">
-          <input
-            id="discovery-custom-prompt"
-            type="text"
-            value={effectivePrompt}
-            onChange={(e) => setEffectivePrompt(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && effectivePrompt.trim()) {
-                analyze(effectivePrompt.trim());
-              }
-            }}
-            placeholder="Ex : Boutique de mode wax chic pour femmes à Cocody..."
-            aria-label="Décris ton activité"
-            className="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-base text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-          />
-          <button
-            type="button"
-            disabled={!effectivePrompt.trim()}
-            onClick={() => analyze(effectivePrompt.trim())}
-            className="px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 text-zinc-950 text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
-          >
-            <Send className="h-3.5 w-3.5" />
-            <span>Continuer</span>
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // ───────────── PHASE 1 : Analyse IA en cours ─────────────
-  if (phase === "analyzing") {
-    return (
-      <div className="rounded-2xl border border-zinc-800 bg-[#121215] p-4 shadow-xl animate-in fade-in duration-200">
-        <AgentActivity
-          items={[
-            {
-              id: "trace-analyze",
-              type: "trace",
-              kind: "thinking",
-              label: `Analyse du secteur : "${effectivePrompt.slice(0, 50)}..."`,
-              detail:
-                "Identification des spécificités locales, produits et clientèle",
-            },
-          ]}
-          status="working"
-          defaultOpen={true}
-          labels={{
-            thinking: "Analyse de votre activité en cours…",
-          }}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (effectivePrompt.trim()) analyze(effectivePrompt.trim());
+        }}
+      >
+        <h1>
+          <label htmlFor="discovery-custom-prompt">Que vends-tu ?</label>
+        </h1>
+        <textarea
+          id="discovery-custom-prompt"
+          placeholder="Je vends des robes en wax à Dakar…"
+          rows={5}
+          maxLength={2000}
+          required
+          value={effectivePrompt}
+          onChange={(e) => setEffectivePrompt(e.target.value)}
         />
-      </div>
+        <button className="create" disabled={!effectivePrompt.trim()}>
+          Continuer <ArrowRight size={20} />
+        </button>
+      </form>
     );
   }
-
-  // ───────────── PHASE ERROR ─────────────
-  if (phase === "error") {
+  if (phase === "analyzing")
     return (
-      <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 space-y-3 text-sm">
-        <p className="text-red-300 font-semibold">
-          Je n&apos;ai pas réussi à analyser votre demande.
-        </p>
-        <button
-          id="discovery-retry"
-          type="button"
-          onClick={() => analyze(effectivePrompt)}
-          className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer"
-        >
+      <p role="status" className="flex gap-3 items-center">
+        <Loader2 className="animate-spin" />
+        Préparation des questions…
+      </p>
+    );
+  if (phase === "error")
+    return (
+      <div role="alert">
+        <p className="mb-4">Impossible de charger les questions.</p>
+        <button className="create" onClick={() => analyze(effectivePrompt)}>
           Réessayer
         </button>
       </div>
     );
-  }
-
   if (!discovery) return null;
 
   // Convertir discovery.questions vers ApprovalCardQuestion[]
@@ -216,17 +170,11 @@ export function InteractiveQuestionFlow({
       id: q.id,
       title: q.question,
       required: q.required,
-      description: q.why ? (
-        <span className="flex items-center gap-1.5 text-sm text-zinc-300">
-          <Lightbulb className="h-3 w-3 text-amber-400 shrink-0" />
-          {q.why}
-        </span>
-      ) : undefined,
+      description: q.why,
       multiple: q.type === "multi",
       autoAdvance: q.type === "single",
       allowCustom: true,
-      customPlaceholder:
-        q.placeholder || "Préciser une autre réponse personnalisée...",
+      customPlaceholder: q.placeholder || "Autre réponse…",
       options: q.options.map((opt) => ({
         value: opt,
         label: opt,
@@ -246,7 +194,7 @@ export function InteractiveQuestionFlow({
         onSubmit={handleSubmit}
         submitLabel="Créer les modèles"
         labels={frenchApprovalLabels}
-        className="rounded-2xl border border-zinc-800 bg-[#121215] p-3 sm:p-5 shadow-2xl text-zinc-100"
+        className="questions rounded-none bg-transparent p-0"
       />
     </div>
   );

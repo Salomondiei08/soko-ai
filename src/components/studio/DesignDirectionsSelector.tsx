@@ -15,8 +15,8 @@ export function DesignDirectionsSelector({
   if (!directions.length) return null;
   return (
     <fieldset className="grid gap-2">
-      <legend className="mb-3 text-base font-semibold">
-        Style de la boutique
+      <legend className="mb-4 text-[38px] font-normal leading-none tracking-tight font-[family-name:Instrument_Serif]">
+        Style de boutique
       </legend>
       {directions.map((direction) => (
         <button
@@ -24,7 +24,7 @@ export function DesignDirectionsSelector({
           type="button"
           aria-pressed={direction.id === selectedDirectionId}
           onClick={() => onSelectDirection(direction)}
-          className="group flex w-full items-center gap-3 min-h-16 rounded-xl border border-white/10 px-3 py-2 text-left text-sm font-medium cursor-pointer hover:bg-white/5 aria-pressed:border-orange-400 aria-pressed:bg-orange-400/5"
+          className="group flex w-full items-center gap-3 min-h-16 border-b border-white/15 py-2 text-left text-sm font-medium cursor-pointer hover:bg-white/5 aria-pressed:border-[#ff816b]"
         >
           <span className="flex -space-x-2" aria-hidden="true">
             {[
@@ -34,7 +34,7 @@ export function DesignDirectionsSelector({
             ].map((color, i) => (
               <span
                 key={i}
-                className="size-6 rounded-full border border-white/25"
+                className="size-5 rounded-full border border-white/25"
                 style={{ backgroundColor: color }}
               />
             ))}
@@ -44,7 +44,7 @@ export function DesignDirectionsSelector({
           </span>
           <Check
             size={18}
-            className="invisible group-aria-pressed:visible text-orange-300"
+            className="invisible group-aria-pressed:visible text-[#ff816b]"
           />
         </button>
       ))}

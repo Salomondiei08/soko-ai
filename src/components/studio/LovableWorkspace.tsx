@@ -15,7 +15,11 @@ import { AgentGenerationProgress } from "./AgentGenerationProgress";
 import { WaitingForAnswersCard } from "./WaitingForAnswersCard";
 import { DesignDirectionsSelector } from "./DesignDirectionsSelector";
 import { InteractiveQuestionFlow } from "./InteractiveQuestionFlow";
-import { StudioLiveBuildingCanvas } from "./StudioLiveBuildingCanvas";
+import Image from "next/image";
+import { Signature } from "../landing/Signature";
+import "@fontsource/instrument-serif/latin-400.css";
+import "../landing/soko.css";
+import "./fitting.css";
 import {
   generateDirectionsForStore,
   generateQuestionsForStore,
@@ -44,7 +48,6 @@ import {
   Share2,
   Loader2,
   X,
-  Store,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 
@@ -461,199 +464,206 @@ export function LovableWorkspace({
     setTimeout(() => setCopiedLink(false), 2500);
   };
 
+  if (flowStage !== "ready") {
+    const campaign = store.hero.backgroundImage;
+    return (
+      <div className="soko fitting">
+        <header className="mast">
+          <Signature />
+          <button onClick={onBackToHome} className="gap-2">
+            <ArrowLeft size={18} /> Accueil
+          </button>
+        </header>
+        <main>
+          <div className="interview">
+            {flowStage === "questions" ? (
+              <InteractiveQuestionFlow
+                prompt={initialPrompt}
+                onComplete={handleQuestionsCompleted}
+              />
+            ) : (
+              <div role="status">
+                <Loader2 className="animate-spin mb-5" />
+                <h1>Préparation de tes modèles…</h1>
+              </div>
+            )}
+          </div>
+          <aside>
+            <Image
+              src={
+                campaign?.startsWith("/") ? campaign : "/templates/naya.webp"
+              }
+              fill
+              priority
+              alt=""
+              sizes="46vw"
+            />
+            {initialPrompt && <p>{initialPrompt}</p>}
+          </aside>
+        </main>
+      </div>
+    );
+  }
+
   return (
-    <div className="dark flex flex-col h-dvh w-full overflow-hidden bg-[#0A0A0D] text-slate-100 font-sans select-none">
+    <div className="dark flex flex-col h-dvh w-full overflow-hidden bg-[#201d1b] text-slate-100 font-sans select-none">
       {/* 1. TOP NAVBAR */}
-      <header className="min-h-15 border-b border-white/8 bg-[#0D0E12] px-2 sm:px-4 flex items-center justify-between z-30 shrink-0">
+      <header className="min-h-15 border-b border-white/8 bg-[#201d1b] px-2 sm:px-4 flex items-center justify-between z-30 shrink-0">
         {/* Left: Menu & Store Identity */}
         <div className="flex min-w-0 items-center gap-1">
           <button
             onClick={onBackToHome}
             title="Retour à l'accueil"
-            className="p-3 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition cursor-pointer"
+            className="p-3 rounded-lg text-stone-300 hover:text-white hover:bg-white/5 transition cursor-pointer"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
 
           <div className="flex min-w-0 items-center gap-2">
-            <span className="hidden sm:block p-1.5 rounded-lg bg-orange-500/15 text-orange-400 border border-orange-500/25">
-              <Store className="h-3.5 w-3.5" />
-            </span>
             <span className="truncate text-base font-semibold text-white tracking-tight">
-              {flowStage === "ready" ? store.storeName : "Studio SokoAI"}
+              {store.storeName}
             </span>
-            <span className="hidden xl:block text-[13px] px-2 py-0.5 rounded-full bg-white/5 text-slate-400 font-mono">
-              {flowStage === "ready" ? store.city : "Configuration"}
+            <span className="hidden xl:block text-[13px] px-2 py-0.5 rounded-full bg-white/5 text-stone-300 font-sans">
+              {store.city}
             </span>
           </div>
         </div>
 
         {/* Right Tools & Tabs */}
-        <div className="flex items-center gap-2.5 text-slate-400">
-          {flowStage === "ready" && (
-            <>
-              <div className="hidden lg:flex items-center gap-1">
-                {(["preview", "orders"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    aria-pressed={activeTab === tab}
-                    className="min-h-11 px-4 rounded-xl text-sm aria-pressed:bg-white/10 aria-pressed:text-white cursor-pointer"
-                  >
-                    {tab === "preview"
-                      ? "Aperçu"
-                      : "Commandes (" + orders.length + ")"}
-                  </button>
-                ))}
-                {activeTab === "preview" &&
-                  (["desktop", "mobile"] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      aria-label={
-                        mode === "desktop" ? "Vue bureau" : "Vue mobile"
-                      }
-                      aria-pressed={deviceMode === mode}
-                      onClick={() => setDeviceMode(mode)}
-                      className="size-11 grid place-items-center rounded-xl aria-pressed:bg-white/10 aria-pressed:text-white cursor-pointer"
-                    >
-                      {mode === "desktop" ? (
-                        <Monitor size={18} />
-                      ) : (
-                        <Smartphone size={18} />
-                      )}
-                    </button>
-                  ))}
-                {isPublished && (
-                  <a
-                    href={"/store/" + store.slug}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Voir la boutique"
-                    className="p-3"
-                  >
-                    <ExternalLink size={18} />
-                  </a>
-                )}
-              </div>
-              {/* Publish Button */}
+        <div className="flex items-center gap-2.5 text-stone-300">
+          <div className="hidden lg:flex items-center gap-1">
+            {(["preview", "orders"] as const).map((tab) => (
               <button
-                onClick={handlePublish}
-                disabled={isPublishing}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg min-h-11 bg-white hover:bg-zinc-200 text-black font-semibold text-sm transition active:scale-95 ml-1 disabled:opacity-50 cursor-pointer"
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                aria-pressed={activeTab === tab}
+                className="min-h-11 px-4 rounded-xl text-sm aria-pressed:bg-white/10 aria-pressed:text-white cursor-pointer"
               >
-                {isPublishing ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <ArrowUp className="h-3.5 w-3.5" />
-                )}
-                <span>
-                  {isPublishing
-                    ? "Publication..."
-                    : isPublished
-                      ? "Publié !"
-                      : "Publier"}
-                </span>
+                {tab === "preview"
+                  ? "Aperçu"
+                  : "Commandes (" + orders.length + ")"}
               </button>
-            </>
-          )}
+            ))}
+            {activeTab === "preview" &&
+              (["desktop", "mobile"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  aria-label={mode === "desktop" ? "Vue bureau" : "Vue mobile"}
+                  aria-pressed={deviceMode === mode}
+                  onClick={() => setDeviceMode(mode)}
+                  className="size-11 grid place-items-center rounded-xl aria-pressed:bg-white/10 aria-pressed:text-white cursor-pointer"
+                >
+                  {mode === "desktop" ? (
+                    <Monitor size={18} />
+                  ) : (
+                    <Smartphone size={18} />
+                  )}
+                </button>
+              ))}
+            {isPublished && (
+              <a
+                href={"/store/" + store.slug}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Voir la boutique"
+                className="p-3"
+              >
+                <ExternalLink size={18} />
+              </a>
+            )}
+          </div>
+          {/* Publish Button */}
+          <button
+            onClick={handlePublish}
+            disabled={isPublishing}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg min-h-11 bg-white hover:bg-zinc-200 text-black font-semibold text-sm transition active:scale-95 ml-1 disabled:opacity-50 cursor-pointer"
+          >
+            {isPublishing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <ArrowUp className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {isPublishing
+                ? "Publication..."
+                : isPublished
+                  ? "Publié !"
+                  : "Publier"}
+            </span>
+          </button>
         </div>
       </header>
-      {flowStage === "ready" && (
-        <nav className="grid grid-cols-3 lg:hidden text-sm border-b border-white/10">
-          {(["edit", "preview", "orders"] as const).map((tab) => (
-            <button
-              key={tab}
-              aria-pressed={editing ? tab === "edit" : tab === activeTab}
-              onClick={() => {
-                setEditing(tab === "edit");
-                if (tab !== "edit") {
-                  setDeviceMode("desktop");
-                  setActiveTab(tab);
-                }
-              }}
-              className="min-h-12 text-zinc-400 aria-pressed:text-white aria-pressed:border-b-2 border-orange-400"
-            >
-              {tab === "edit"
-                ? "Éditeur"
-                : tab === "preview"
-                  ? "Aperçu"
-                  : "Commandes"}
-            </button>
-          ))}
-        </nav>
-      )}
+      <nav className="grid grid-cols-3 lg:hidden text-sm border-b border-white/10">
+        {(["edit", "preview", "orders"] as const).map((tab) => (
+          <button
+            key={tab}
+            aria-pressed={editing ? tab === "edit" : tab === activeTab}
+            onClick={() => {
+              setEditing(tab === "edit");
+              if (tab !== "edit") {
+                setDeviceMode("desktop");
+                setActiveTab(tab);
+              }
+            }}
+            className="min-h-12 text-zinc-400 aria-pressed:text-white aria-pressed:border-b-2 border-[#ff816b]"
+          >
+            {tab === "edit"
+              ? "Éditeur"
+              : tab === "preview"
+                ? "Aperçu"
+                : "Commandes"}
+          </button>
+        ))}
+      </nav>
 
       {/* 2. DUAL-PANE BODY */}
-      <div className="flex-1 flex overflow-hidden p-1.5 sm:p-3 gap-3">
+      <div className="flex-1 flex overflow-hidden">
         {/* ── LEFT PANE: PROGRESSIVE ONBOARDING & CHAT ── */}
         <section
           data-editing={editing}
-          className="w-full lg:w-1/2 hidden data-[editing=true]:flex lg:flex flex-col rounded-2xl bg-[#0F1015] border border-white/8 overflow-hidden shadow-xl"
+          className="w-full lg:w-[clamp(365px,29vw,495px)] hidden data-[editing=true]:flex lg:flex flex-col bg-[#201d1b] overflow-hidden"
         >
           {/* Scroll Area */}
-          <div className="flex-1 overflow-y-auto p-2 sm:p-5 space-y-4">
-            {/* Conversation Messages */}
+          <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
             {messages.map((m) => {
-              if (m.role === "user") {
+              if (m.id === "init-prompt")
                 return (
-                  <div key={m.id} className="flex justify-end">
-                    <div className="max-w-[90%] break-words rounded-2xl bg-[#1E202A] border border-white/10 px-4 py-2.5 text-sm text-white leading-relaxed shadow-sm">
-                      <span className="line-clamp-3">{m.text}</span>
-                    </div>
-                  </div>
+                  <details key={m.id} className="text-sm text-stone-300">
+                    <summary className="cursor-pointer min-h-11 leading-[44px]">
+                      Description initiale
+                    </summary>
+                    <p className="break-words">{m.text}</p>
+                  </details>
                 );
-              }
-
               return (
-                <div key={m.id} className="flex items-start gap-2.5">
-                  <div className="h-6 w-6 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0 text-sm font-bold">
-                    S
-                  </div>
-                  <div className="flex-1 rounded-2xl bg-[#14151C] border border-white/8 px-4 py-2.5 text-sm text-slate-200 leading-relaxed">
-                    {m.text}
-                  </div>
-                </div>
+                <p
+                  key={m.id}
+                  className={
+                    m.role === "user"
+                      ? "break-words border-l-2 border-[#ff816b] pl-3 text-stone-300 text-sm"
+                      : "text-stone-100 leading-relaxed text-[15px]"
+                  }
+                >
+                  {m.text}
+                </p>
               );
             })}
 
-            {/* STAGE 1: STEP-BY-STEP INTERACTIVE QUESTION FLOW */}
-            {flowStage === "questions" && (
-              <InteractiveQuestionFlow
-                prompt={initialPrompt}
-                onComplete={handleQuestionsCompleted}
-              />
-            )}
+            {/* 🎨 3 DESIGN DIRECTIONS SELECTOR (SELECTABLE & INTERACTIVE) */}
+            <DesignDirectionsSelector
+              directions={directions}
+              selectedDirectionId={selectedDirectionId}
+              onSelectDirection={handleSelectDirection}
+            />
 
-            {/* STAGE 2: GENERATING 3 SITES (AGENT ACTIVITY + TODO LIST) */}
-            {flowStage === "generating" && (
-              <AgentGenerationProgress
-                prompt={initialPrompt}
-                storeName={
-                  brief?.understanding?.businessType || store.storeName
-                }
-              />
-            )}
-
-            {/* STAGE 3: READY -> DISPLAY 3 TEMPLATES & SUMMARY */}
-            {flowStage === "ready" && (
-              <>
-                {/* 🎨 3 DESIGN DIRECTIONS SELECTOR (SELECTABLE & INTERACTIVE) */}
-                <DesignDirectionsSelector
-                  directions={directions}
-                  selectedDirectionId={selectedDirectionId}
-                  onSelectDirection={handleSelectDirection}
-                />
-
-                {/* 📝 ANSWERS SUMMARY CARD (COLLAPSIBLE / EDITABLE) */}
-                <WaitingForAnswersCard
-                  questions={questions}
-                  onAnswerChange={handleSummaryAnswerChange}
-                />
-              </>
-            )}
+            {/* 📝 ANSWERS SUMMARY CARD (COLLAPSIBLE / EDITABLE) */}
+            <WaitingForAnswersCard
+              questions={questions}
+              onAnswerChange={handleSummaryAnswerChange}
+            />
 
             {/* Chat thinking indicator with AgentActivity + TodoList */}
-            {isThinking && flowStage === "ready" && (
+            {isThinking && (
               <AgentGenerationProgress
                 isModifying
                 prompt={chatInput}
@@ -662,42 +672,40 @@ export function LovableWorkspace({
             )}
           </div>
 
-          {flowStage === "ready" && (
-            <div className="p-2 border-t border-white/8 bg-[#0D0E13]">
-              <div className="rounded-2xl bg-[#161720] border border-white/10 p-2.5 flex gap-2 items-center focus-within:border-orange-500/50 transition">
-                <textarea
-                  rows={2}
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSendInstruction();
-                    }
-                  }}
-                  placeholder="Que veux-tu modifier dans ta boutique ?"
-                  className="flex-1 min-w-0 bg-transparent text-base text-white placeholder-slate-400 focus:outline-none resize-none leading-relaxed"
-                />
+          <div className="p-4 border-t border-white/10">
+            <div className="rounded-xl bg-white/5 border border-white/10 p-2.5 flex gap-2 items-center focus-within:border-orange-500/50 transition">
+              <textarea
+                rows={2}
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendInstruction();
+                  }
+                }}
+                placeholder="Que veux-tu modifier ?"
+                className="flex-1 min-w-0 bg-transparent text-base text-white placeholder-stone-400 focus:outline-none resize-none leading-relaxed"
+              />
 
-                <div className="flex justify-end">
-                  <button
-                    aria-label="Envoyer"
-                    onClick={handleSendInstruction}
-                    disabled={isThinking || !chatInput.trim()}
-                    className="size-11 rounded-full bg-white text-black grid place-items-center disabled:opacity-40 cursor-pointer"
-                  >
-                    <ArrowUp size={18} />
-                  </button>
-                </div>
+              <div className="flex justify-end">
+                <button
+                  aria-label="Envoyer"
+                  onClick={handleSendInstruction}
+                  disabled={isThinking || !chatInput.trim()}
+                  className="size-11 rounded-full bg-white text-black grid place-items-center disabled:opacity-40 cursor-pointer"
+                >
+                  <ArrowUp size={18} />
+                </button>
               </div>
             </div>
-          )}
+          </div>
         </section>
 
         {/* ── RIGHT PANE: LIVE PREVIEW (100% IDENTICAL TO SELECTED TEMPLATE) ── */}
         <section
           data-editing={editing}
-          className="hidden data-[editing=false]:flex lg:flex flex-1 flex-col rounded-2xl bg-[#0F1015] border border-white/8 overflow-hidden shadow-xl relative"
+          className="hidden data-[editing=false]:flex lg:flex flex-1 flex-col bg-[#201d1b] overflow-hidden relative"
         >
           {activeTab === "orders" ? (
             <LiveOrdersDashboard
@@ -705,13 +713,8 @@ export function LovableWorkspace({
               localOrders={orders}
               currencySymbol={store.currencySymbol}
             />
-          ) : flowStage !== "ready" ? (
-            <StudioLiveBuildingCanvas
-              image={store.hero.backgroundImage}
-              stage={flowStage}
-            />
           ) : (
-            <div className="flex-1 overflow-auto flex items-center justify-center lg:p-3 bg-[#0A0A0E]">
+            <div className="flex-1 overflow-auto flex items-center justify-center bg-[#38332f]">
               {deviceMode === "mobile" ? (
                 /* Mobile Frame (iPhone 375px) */
                 <div className="relative w-[365px] h-[720px] max-h-[88vh] bg-black rounded-[42px] p-2.5 shadow-2xl border-4 border-slate-800 ring-1 ring-white/10 flex flex-col shrink-0 animate-in zoom-in-95 duration-200">
@@ -730,7 +733,7 @@ export function LovableWorkspace({
                 </div>
               ) : (
                 /* Desktop Full-width Frame */
-                <div className="w-full h-full rounded-xl overflow-hidden border border-white/10 shadow-2xl flex flex-col animate-in zoom-in-95 duration-200">
+                <div className="w-full h-full overflow-hidden flex flex-col animate-in zoom-in-95 duration-200">
                   <div className="flex-1 overflow-y-auto overflow-x-hidden">
                     <StorefrontView
                       store={store}
@@ -750,7 +753,7 @@ export function LovableWorkspace({
           <div className="bg-[#12131A] border border-orange-500/30 rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl space-y-6 relative animate-in zoom-in-95 duration-200">
             <button
               onClick={() => setShowPublishModal(false)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
+              className="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/10 text-stone-300 hover:text-white transition cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -762,7 +765,7 @@ export function LovableWorkspace({
               <h2 className="text-2xl font-semibold text-white">
                 Votre boutique est en ligne !
               </h2>
-              <p className="text-sm text-slate-400 max-w-sm mx-auto">
+              <p className="text-sm text-stone-300 max-w-sm mx-auto">
                 Boutique synchronisée sur le Cloud Convex avec les paiements
                 Wave & Orange Money et le suivi des livraisons.
               </p>
@@ -770,7 +773,7 @@ export function LovableWorkspace({
 
             {/* URL Box */}
             <div className="bg-[#0A0A0E] border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-3">
-              <span className="text-sm font-mono text-orange-300 truncate">
+              <span className="text-sm font-sans text-orange-300 truncate">
                 {liveStoreUrl}
               </span>
               <button

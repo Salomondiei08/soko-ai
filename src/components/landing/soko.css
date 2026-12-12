@@ -1,516 +1,655 @@
 .soko {
-  --surface: #09090a;
-  --paper: #19191bf5;
-  --ink: #faf9f8;
-  --muted: #c5c2c2;
-  --edge: #ffffff26;
-  --ember: #ff693d;
+  --surface: #faf8f1;
+  --ink: #201c18;
+  --muted: #56514b;
+  --edge: #28211a30;
+  --ember: #b82b1b;
+  --display: "Instrument Serif", Georgia, serif;
+  --in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --margin: 5vw;
+  --bar: 84px;
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-ui);
 }
-.light .soko {
-  --surface: #faf7f3;
-  --paper: #fffefa;
-  --ink: #241912;
-  --muted: #55483f;
-  --edge: #321e1529;
-  --ember: #b6380e;
+.dark .soko {
+  --surface: #1b1815;
+  --ink: #faf6ed;
+  --muted: #d4c9be;
+  --edge: #fff3;
+  --ember: #ff816b;
 }
-.soko button,
-.soko a {
+.soko :is(button, a) {
   cursor: pointer;
   touch-action: manipulation;
 }
-.soko :is(button, a):focus-visible {
+.soko :is(button, a, textarea):focus-visible {
   outline: 3px solid var(--ember);
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
-.notch,
-.notch nav,
-.notch a,
-.notch button,
-.brief > div,
-.brief button,
-.examples,
-.examples button,
-.explore,
-.soko-footer nav,
-.soko-footer a {
+.mast,
+.colophon,
+.mast nav,
+.utilities,
+.mast a,
+.mast button,
+.signature,
+.colophon nav,
+.colophon nav a,
+.colophon button,
+.soko .create,
+.scroll-link,
+.look-caption,
+.look-caption button,
+.look-arrows,
+.collection strong,
+.composer .dismiss {
   display: flex;
   align-items: center;
-  justify-content: center;
+  min-height: 44px;
 }
-.notch {
-  position: fixed;
-  top: 0;
+.mast,
+.colophon {
+  justify-content: space-between;
+  padding: 0 var(--margin);
+  border-bottom: 1px solid var(--edge);
+}
+.mast {
+  height: var(--bar);
+  position: relative;
+}
+.soko .signature {
+  font-size: 32px;
+  font-weight: 740;
+  letter-spacing: -0.064em;
+  line-height: 1;
+}
+.signature svg {
+  color: var(--ember);
+  margin-right: 8px;
+}
+.signature span {
+  font-weight: 420;
+}
+.mast nav,
+.colophon nav {
+  gap: clamp(20px, 3vw, 54px);
+}
+.mast nav {
+  position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 55;
-  width: max-content;
-  max-width: 100%;
-  padding: 8px 16px 10px 22px;
-  gap: 18px;
-  border: 1px solid var(--edge);
-  border-top: 0;
-  border-radius: 0 0 24px 24px;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: blur(24px);
-  box-shadow: 0 12px 32px #0001;
+}
+.mast,
+.colophon {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 520;
 }
-.notch a,
-.notch button,
-.soko-footer a {
-  min-height: 44px;
-  gap: 7px;
+.utilities {
+  gap: 20px;
 }
-.notch .soko-brand {
-  font-weight: 680;
-  letter-spacing: -0.044em;
-  font-size: 21px;
-  gap: 9px;
-}
-.soko-brand span {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  font-size: 21px;
-  font-weight: 850;
-  line-height: 1;
-  color: white;
-  border-radius: 9px;
-  background: linear-gradient(145deg, #ffba52, #ff5617 51%, #c62208);
-  box-shadow:
-    inset 0 1px 2px #fffd,
-    0 2px 16px #ff45002b;
-}
-.notch nav {
-  gap: 26px;
-  margin-left: 14px;
-  color: var(--muted);
-}
-.notch nav a:hover,
-.soko-footer a:hover,
-.idea:hover {
-  color: var(--ink);
-}
-.notch .open-studio,
-.launch {
-  background: var(--ink);
-  color: var(--surface);
-  border-radius: 99px;
-  font-weight: 600;
-  padding: 0 18px;
-}
-.notch .theme,
-.notch .nav-toggle {
+.utilities button {
   width: 44px;
+  justify-content: center;
 }
-.notch .nav-toggle,
-.dark .theme svg + svg,
-.light .theme svg:first-child {
+.light .utilities .lucide-sun,
+.dark .utilities .lucide-moon {
   display: none;
 }
-.soko-hero {
-  min-height: max(730px, 100svh);
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  overflow: clip;
-  padding: 108px 20px 94px;
-  background: var(--surface);
+.utilities a,
+.colophon button {
+  gap: 10px;
 }
-.lava {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(ellipse at 25% 100%, #ed4911, transparent 58%);
-  overflow: hidden;
-  animation: lava-arrive 1.2s cubic-bezier(0.2, 0.72, 0.2, 1) both;
-}
-.lava > div {
-  animation: lava-drift 20s ease-in-out infinite alternate;
-  transform-origin: center bottom;
-}
-.lava:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(
-      var(--surface) 0%,
-      transparent 26%,
-      transparent 75%,
-      var(--surface) 100%
-    ),
-    radial-gradient(ellipse at 50% 45%, var(--surface) 12%, transparent 80%);
-}
-.light .lava {
-  opacity: 0.48;
-}
-@keyframes lava-arrive {
-  from {
-    clip-path: inset(16% 23% round 38px);
-  }
-  to {
-    clip-path: inset(0 round 0);
-  }
-}
-@keyframes lava-drift {
-  from {
-    transform: scale(1.02);
-  }
-  to {
-    transform: scale(1.19) translateX(3%);
-  }
-}
-.intro {
-  width: min(100%, 960px);
-  min-width: 0;
-}
-.intro h1 {
-  font-size: clamp(40px, 6.6vw, 100px);
-  line-height: 1.09;
-  letter-spacing: -0.041em;
-  font-weight: 570;
-  text-wrap: balance;
-}
-.intro h1 > span {
-  color: var(--ember);
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: -.035em;
-  padding-inline:.035em .07em;
-}
-.intro p {
-  margin: 24px auto 36px;
-  color: var(--muted);
-  font-size: clamp(16px, 1.34vw, 20px);
-  line-height: 1.5;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
-}
-.brief {
-  max-width: 740px;
-  margin: auto;
-  background: var(--paper);
+.utilities a {
   border: 1px solid var(--edge);
-  border-radius: 26px;
-  padding: 22px 16px 15px;
-  box-shadow:
-    0 20px 55px #0003,
-    0 0 0 5px #8881,
-    inset 0 1px #fff1;
-  transition:
-    border-color 0.18s,
-    box-shadow 0.18s;
+  padding: 0 20px;
+  border-radius: 40px;
 }
-.brief:focus-within {
-  border-color: var(--ember);
-  box-shadow:
-    0 0 0 4px #fd652619,
-    0 18px 50px #0002;
+.cover {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  min-height: clamp(650px, calc(100svh - var(--bar)), 77vw);
 }
-.brief textarea {
-  width: 100%;
+.cover-copy {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 76px 3vw 92px var(--margin);
+}
+.cover-copy h1,
+.soko .collection h2,
+.soko #demo-title,
+.composer h2 {
+  font: 400 clamp(60px, 8.95vw, 175px)/0.94 var(--display);
+  letter-spacing: -0.044em;
+}
+.cover-copy h1 span {
   display: block;
-  min-height: 82px;
-  resize: none;
-  outline: none;
-  padding: 0 8px;
-  font: inherit;
-  line-height: 1.5;
+  overflow: hidden;
+  padding: 0.065em 0.05em 0.115em 0;
+  margin: -0.015em 0 -0.165em;
+}
+.cover-copy h1 b {
+  display: block;
+  font-weight: 400;
+  animation: typeset 0.95s var(--out) both;
+}
+.cover-copy h1 span + span b {
+  animation-delay: 0.1s;
+}
+.cover-copy em {
+  color: var(--ember);
+  font-style: normal;
+}
+.cover-copy p {
+  font-size: clamp(17px, 1.37vw, 23px);
+  max-width: 24em;
+  color: var(--muted);
+  line-height: 1.48;
+  letter-spacing: -0.018em;
+  margin: clamp(32px, 3.2vw, 62px) 0 30px;
+  text-wrap: pretty;
+}
+.soko .create {
+  border-radius: 60px;
+  padding: 0 26px;
+  gap: 32px;
+  background: var(--ember);
+  color: var(--surface);
   font-size: 17px;
-  letter-spacing: -0.012em;
+  font-weight: 570;
+  min-height: 58px;
+  transition: transform 0.15s var(--out);
 }
-.brief textarea::placeholder {
-  color: var(--muted);
-  opacity: 0.93;
+.create svg,
+.scroll-link svg,
+.signature svg,
+.collection strong svg {
+  transition: transform 0.25s var(--out);
 }
-.brief > div {
-  justify-content: space-between;
-  gap: 4px;
-  margin-top: 10px;
-}
-.brief button,
-.examples button {
-  min-height: 46px;
-  gap: 9px;
-  font-size: 15px;
-  font-weight: 550;
-  transition:
-    transform 0.18s,
-    background 0.18s;
-}
-.brief .idea {
-  padding: 0 10px;
-  color: var(--muted);
-}
-.brief .launch {
-  background: #ff693d;
-  color: #230c04;
-  padding: 0 21px;
-}
-.launch:hover {
-  background: #ff8965;
-}
-.soko button:active {
+.soko .create:active {
   transform: scale(0.97);
 }
-.examples {
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 22px auto 0;
-}
-.examples button {
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(14px);
-  border-radius: 99px;
-  border: 1px solid var(--edge);
-  padding: 5px 15px 5px 7px;
+.scroll-link {
+  position: absolute;
+  bottom: 26px;
+  gap: 12px;
+  font-size: 15px;
   font-weight: 500;
 }
-.examples button span {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background-size: cover;
-  background-position: center;
-}
-.examples button:is(:hover, [aria-pressed="true"]) {
-  background: var(--paper);
-  border-color: var(--ember);
-}
-.explore {
-  position: absolute;
-  bottom: 16px;
-  gap: 9px;
-  font-size: 15px;
-  min-height: 44px;
-}
-.soko-footer {
-  padding: 48px 5vw 0;
-  border-top: 1px solid var(--edge);
+.lookbook {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
+  background: #ab6e42;
+  touch-action: pan-y pinch-zoom;
 }
-.soko-footer nav {
-  flex-wrap: wrap;
-  gap: 4px 32px;
-  color: var(--muted);
-  font-size: 15px;
+.plate,
+.lookbook:after {
+  position: absolute;
+  inset: 0;
 }
-.soko-footer > div {
-  font-size: 26vw;
-  font-weight: 680;
-  line-height: 1;
-  letter-spacing: -0.065em;
-  text-align: center;
-  margin: 4vw auto -4vw;
+.plate {
+  opacity: 0;
+  transition: opacity 0s 0.92s;
 }
-#showcase,
-#solutions {
-  background: var(--surface);
-  color: var(--ink);
-  scroll-margin-top: 48px;
+.plate img,
+.sample-photo img {
+  object-fit: cover;
+  object-position: 50% 30%;
 }
-@media (max-width: 800px) {
-  .notch {
-    width: min(94%, 460px);
-    gap: 4px;
-    padding: 6px 10px 7px 16px;
+.plate[data-active="true"] {
+  opacity: 1;
+  z-index: 1;
+  transition: none;
+  animation: print-in 0.9s var(--in-out) both;
+}
+.plate[data-active="true"][data-reverse="true"] {
+  animation-name: print-back;
+}
+.plate[data-active="true"] img {
+  animation: develop 1.5s var(--out) both;
+}
+.lookbook:after {
+  content: "";
+  z-index: 2;
+  background: linear-gradient(transparent 59%, #14070012 66%, #130600bb);
+  pointer-events: none;
+}
+.look-caption,
+.look-track {
+  position: absolute;
+  z-index: 3;
+  left: 7%;
+  right: 7%;
+  color: white;
+}
+.look-caption {
+  bottom: 54px;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-end;
+}
+.look-caption > div:first-child button {
+  font: 400 clamp(38px, 3.65vw, 74px)/1.04 var(--display);
+  letter-spacing: -0.025em;
+  gap: 12px;
+}
+.look-caption p {
+  margin-top: 8px;
+  font-size: 16px;
+  animation: caption 0.6s var(--out) both;
+}
+.look-arrows {
+  gap: 10px;
+}
+.look-arrows button {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #ffffffaf;
+  border-radius: 50%;
+  justify-content: center;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.look-arrows svg {
+  width: 21px;
+}
+.look-track {
+  bottom: 30px;
+  height: 2px;
+  display: flex;
+  gap: 6px;
+}
+.look-track span {
+  background: #fff6;
+  flex: 1;
+}
+.look-track span[data-past="true"] {
+  background: white;
+}
+.look-track i {
+  display: block;
+  height: 100%;
+  background: white;
+  transform-origin: left;
+  animation: look-duration 7s linear both;
+}
+@keyframes look-duration {
+  from {
+    transform: scaleX(0);
   }
-  .notch .soko-brand {
-    margin-right: auto;
-    font-size: 18px;
-    gap: 6px;
+  to {
+    transform: scaleX(1);
   }
-  .notch .open-studio {
-    padding: 0 12px;
-  }
-  .notch .nav-toggle {
+}
+.lookbook[data-paused="true"] .look-track i,
+.soko:has(dialog[open]) .look-track i {
+  animation-play-state: paused;
+}
+.look-arrows .play-look {
+  border: none;
+}
+.look-arrows .play-look svg {
+  width: 17px;
+}
+.mast .mobile-links {
+  display: none;
+}
+@media (max-width: 760px) {
+  .mast .mobile-links {
     display: flex;
   }
-  .notch nav {
-    display: none;
+  .mast nav[data-open="true"] {
+    display: flex;
     position: absolute;
-    top: calc(100% + 6px);
+    top: 100%;
     width: 100%;
     background: var(--surface);
-    border: 1px solid var(--edge);
-    border-radius: 20px;
+    border-bottom: 1px solid var(--edge);
+    padding: 12px var(--margin);
+    z-index: 6;
+    justify-content: space-between;
+  }
+  .mast .utilities {
+    gap: 0;
+  }
+  .mast .utilities a {
+    border: 0;
+    padding-inline: 5px;
+  }
+  .look-arrows {
+    gap: 1px;
+  }
+  .look-caption {
+    left: 5%;
+    right: 5%;
     gap: 2px;
-    padding: 12px;
-    margin: 0;
-    left: 0;
-    box-shadow: 0 14px 40px #0004;
-  }
-  .notch nav[data-open="true"] {
-    display: grid;
-  }
-  .intro h1 {
-    font-size: 8.6vw;
-    line-height: 1.07;
-  }
-  .intro p {
-    max-width: 420px;
-    margin: 18px auto 28px;
-  }
-  .soko-hero {
-    padding: 100px 14px 84px;
-    min-height: max(660px, 100svh);
-    grid-template-columns: 100%;
-  }
-  .brief {
-    padding: 16px 10px 10px;
-    border-radius: 21px;
-  }
-  .brief textarea {
-    font-size: 16px;
-    min-height: 94px;
-  }
-  .brief .launch,
-  .brief .idea {
-    font-size: 14px;
-    gap: 5px;
-    padding: 0 10px;
-  }
-  .brief .idea {
-    padding: 0 5px;
-  }
-  .examples {
-    gap: 8px;
-    margin-top: 17px;
-  }
-  .examples button {
-    font-size: 14px;
   }
 }
-@media (max-width: 545px) {
-  .examples {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 300px;
-  }
-  .examples button {
-    justify-content: flex-start;
-  }
-  .intro h1 {
-    font-size: 9.1vw;
-  }
-  .intro p {
-    max-width: 340px;
-  }
-}
-@media (max-width: 360px) {
-  .brief .launch svg,
-  .open-studio svg {
+@media (max-width: 365px) {
+  .look-caption > div:first-child button svg {
     display: none;
   }
-  .brief .launch {
-    padding: 0 8px;
-  }
-  .notch .soko-brand {
-    font-size: 16px;
+  .look-arrows button {
+    border: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .soko * {
-    animation: none !important;
-    transition: none !important;
+  .look-arrows .play-look {
+    display: none;
   }
 }
-.gallery {
-  padding: 72px 6vw;
-  max-width: 1320px;
-  margin: auto;
-  container-type: inline-size;
+.soko .lookbook button:focus-visible {
+  outline-color: white;
 }
-.gallery-title,
-.gallery-title > div,
-.shop-choice,
-.gallery button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+.collection {
+  padding: clamp(68px, 8vw, 150px) var(--margin);
 }
-.gallery h2 {
-  font-size: clamp(30px, 4.2vw, 64px);
-  letter-spacing: -0.044em;
-  font-weight: 560;
-  line-height: 1.05;
-  text-wrap: balance;
+.soko .collection h2,
+.soko #demo-title,
+.composer h2 {
+  font-size: clamp(48px, 5.8vw, 112px);
+  line-height: 1.02;
 }
-.gallery button {
-  border: 1px solid var(--edge);
-  min-height: 46px;
-  justify-content: center;
-  border-radius: 99px;
-  padding: 0 18px;
-  font-size: 15px;
-  font-weight: 550;
+.collection-grid {
+  margin-top: 42px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.6vw;
 }
-.gallery-title button {
-  width: 46px;
-  padding: 0;
-}
-.gallery button:hover {
-  border-color: var(--ember);
-}
-.shop-screen {
-  margin: 30px 0 20px;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid var(--edge);
-  height: 67cqw;
-  background: #171717;
-}
-.shop-screen > div {
-  width: 1000px;
-  height: 670px;
-  transform-origin: top left;
-  transform: scale(calc(100cqw / 1000px));
-  animation: shop-in 0.32s ease-out;
-}
-@keyframes shop-in {
-  from {
-    opacity: 0.4;
-  }
-}
-.shop-choice strong {
-  font-size: clamp(18px, 2vw, 26px);
-  font-weight: 570;
-  letter-spacing: -0.035em;
-}
-.shop-choice p {
+.collection-grid button {
+  text-align: left;
   color: var(--muted);
   font-size: 15px;
 }
-.shop-choice p::first-letter {
-  text-transform: uppercase;
+.sample-photo {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 0.76;
+  background: var(--edge);
 }
-.shop-choice button {
-  background: var(--ink);
-  color: var(--surface);
+.sample-photo img {
+  transition: transform 0.8s var(--out);
 }
-@media (max-width: 600px) {
-  .gallery {
-    padding: 50px 16px;
+.collection strong {
+  margin-top: 9px;
+  font-size: clamp(17px, 1.55vw, 30px);
+  color: var(--ink);
+  font-weight: 540;
+  letter-spacing: -0.035em;
+  justify-content: space-between;
+}
+.soko #solutions {
+  max-width: 100%;
+  padding-inline: var(--margin);
+  grid-template-columns: 1fr 1fr;
+}
+.colophon {
+  padding-block: 42px;
+  border-top: 1px solid var(--edge);
+  border-bottom: 0;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+body:has(.composer[open]) {
+  overflow: hidden;
+}
+.composer {
+  margin: auto;
+  width: min(600px, 94vw);
+  max-height: 92dvh;
+  background: var(--surface);
+  color: var(--ink);
+  border: none;
+}
+.composer[open] {
+  animation: caption 0.3s var(--out);
+}
+.composer::backdrop {
+  background: #160e0899;
+  backdrop-filter: blur(6px);
+}
+.composer form {
+  padding: clamp(22px, 4vw, 48px);
+}
+.composer .dismiss {
+  margin-left: auto;
+  width: 44px;
+  justify-content: center;
+}
+.composer h2 {
+  font-size: clamp(38px, 5.5vw, 66px);
+  margin: 4px 0 30px;
+}
+.composer textarea {
+  width: 100%;
+  height: 150px;
+  resize: vertical;
+  border: 1px solid var(--edge);
+  padding: 16px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.composer textarea::placeholder {
+  color: var(--muted);
+}
+.composer p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 20px;
+}
+.composer form > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18px;
+  margin-bottom: 24px;
+}
+.composer form > div button {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.composer button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  color: var(--ember);
+}
+.composer .create {
+  width: 100%;
+  justify-content: space-between;
+  gap: 5px;
+  padding-inline: 18px;
+}
+.composer .create:disabled {
+  background: var(--edge);
+  color: var(--muted);
+  cursor: default;
+}
+@keyframes typeset {
+  from {
+    transform: translateY(115%);
   }
-  .shop-choice {
+}
+@keyframes print-in {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes print-back {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes develop {
+  from {
+    transform: scale(1.12);
+  }
+}
+@keyframes caption {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .mast nav a:hover,
+  .colophon nav a:hover,
+  .composer form > div button:hover {
+    color: var(--ember);
+  }
+  .signature:hover svg {
+    transform: rotate(45deg);
+  }
+  .create:hover svg {
+    transform: translateX(5px);
+  }
+  .scroll-link:hover svg {
+    transform: translateY(4px);
+  }
+  .look-arrows button:hover {
+    color: #211911;
+    background: white;
+  }
+  .collection button:hover img {
+    transform: scale(1.065);
+  }
+  .collection button:hover svg {
+    transform: translate(3px, -3px);
+  }
+}
+@media (max-width: 1000px) {
+  .collection-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px 18px;
+  }
+  .soko #solutions {
+    grid-template-columns: 1fr;
+  }
+  .cover-copy p {
+    max-width: 95%;
+  }
+  .look-caption > div:first-child button {
+    font-size: 34px;
+  }
+}
+@media (max-width: 760px) {
+  .soko {
+    --bar: 68px;
+    --margin: 6vw;
+  }
+  .mast nav,
+  .scroll-link {
+    display: none;
+  }
+  .utilities {
+    gap: 6px;
+  }
+  .utilities a {
+    padding: 0 14px;
+    gap: 4px;
+  }
+  .soko .signature {
+    font-size: 26px;
+  }
+  .signature svg {
+    width: 30px;
+    margin-right: 5px;
+  }
+  .cover {
+    display: flex;
+    flex-direction: column;
+    min-height: auto;
+  }
+  .cover-copy {
+    padding: 40px var(--margin);
+  }
+  .cover-copy h1 {
+    font-size: clamp(60px, 17vw, 105px);
+  }
+  .cover-copy p {
+    margin: 26px 0 22px;
+    font-size: 16px;
+    max-width: 30em;
+    line-height: 1.44;
+  }
+  .soko .create {
+    min-height: 52px;
+    font-size: 16px;
+    gap: 22px;
+    padding-inline: 20px;
+  }
+  .lookbook {
+    height: min(116vw, 78svh);
+    min-height: 360px;
+  }
+  .look-caption {
+    bottom: 38px;
+  }
+  .look-track {
+    bottom: 19px;
+  }
+  .look-arrows button {
+    width: 44px;
+    height: 44px;
+  }
+  .look-arrows {
+    gap: 6px;
+  }
+  .look-caption p {
+    font-size: 14px;
+  }
+  .look-caption > div:first-child button {
+    font-size: clamp(27px, 8vw, 42px);
+    gap: 4px;
+  }
+  .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+    margin-top: 28px;
+  }
+  .collection-grid button:first-child {
+    grid-column: 1/-1;
+  }
+  .collection-grid button:first-child .sample-photo {
+    aspect-ratio: 1.2;
+  }
+  .collection strong {
+    margin-top: 4px;
+    line-height: 1.12;
+  }
+  .collection strong svg {
+    width: 16px;
+    flex-shrink: 0;
+  }
+  .colophon {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .colophon nav {
     flex-wrap: wrap;
+    gap: 0 16px;
   }
-  .shop-choice button {
-    width: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .soko *,
+  .soko *::before,
+  .soko *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
-  .shop-screen {
-    border-radius: 10px;
-    margin: 20px 0 14px;
-  }
+}
+.plate:not(:first-child) img {
+  object-position: 50% 0;
 }

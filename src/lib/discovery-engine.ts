@@ -154,8 +154,8 @@ function str(v: unknown): string {
 function styleQuestion(sector: string): DiscoveryQuestion {
   return {
     id: "style",
-    question: "Quelle ambiance voulez-vous pour votre site ?",
-    why: "Pour choisir couleurs, typographies et photos.",
+    question: "Quel style te plaît ?",
+    why: "Ce choix guide les couleurs, les photos et la typographie.",
     type: "single",
     options:
       sector === "food"
@@ -168,11 +168,11 @@ function styleQuestion(sector: string): DiscoveryQuestion {
 function nameQuestion(): DiscoveryQuestion {
   return {
     id: "name",
-    question: "Quel est le nom de votre boutique ?",
-    why: "Il apparaîtra dans l'en-tête, l'URL et les messages WhatsApp.",
+    question: "Comment s’appelle ta boutique ?",
+    why: "Ce nom apparaîtra aussi dans les messages WhatsApp.",
     type: "text",
     options: [],
-    placeholder: "Ex : Chez Awa, Maison Koffi... (ou laissez l'IA proposer)",
+    placeholder: "Par exemple, Maison Koffi",
     required: false,
   };
 }
@@ -200,17 +200,17 @@ export function buildFallbackDiscovery(prompt: string): DiscoveryResult {
   const questions: DiscoveryQuestion[] = [
     {
       id: "products",
-      question: `Que voulez-vous vendre exactement ?`,
-      why: "Pour créer un vrai catalogue avec vos produits, pas des exemples génériques.",
+      question: `Quels produits vends-tu ?`,
+      why: "Sélectionne une ou plusieurs catégories, ou décris tes produits.",
       type: "multi",
       options: productOptions[s] ?? productOptions.general,
-      placeholder: "Décrivez vos produits phares...",
+      placeholder: "Tes produits en détail…",
       required: true,
     },
     {
       id: "priceRange",
-      question: "Dans quelle gamme de prix vendez-vous ?",
-      why: "Pour afficher des prix réalistes et adapter le positionnement.",
+      question: "Quels sont tes prix ?",
+      why: "Choisis la fourchette qui correspond à la plupart de tes articles.",
       type: "single",
       options: s === "food"
         ? ["Moins de 2 000 FCFA", "2 000 – 5 000 FCFA", "5 000 – 15 000 FCFA", "Plus de 15 000 FCFA"]
@@ -219,8 +219,8 @@ export function buildFallbackDiscovery(prompt: string): DiscoveryResult {
     },
     {
       id: "city",
-      question: "Dans quelle ville vendez-vous et livrez-vous ?",
-      why: "Pour configurer vos zones et frais de livraison.",
+      question: "Où livres-tu ?",
+      why: "Indique ta ville ou les quartiers que tu dessers.",
       type: "single",
       options: ["Abidjan", "Dakar", "Lomé", "Cotonou", "Tout le pays"],
       placeholder: "Ville + quartiers principaux",
@@ -228,16 +228,16 @@ export function buildFallbackDiscovery(prompt: string): DiscoveryResult {
     },
     {
       id: "payment",
-      question: "Comment vos clients vont-ils payer ?",
-      why: "Pour activer les bons boutons de paiement.",
+      question: "Quels paiements acceptes-tu ?",
+      why: "Choisis les options à proposer au moment de la commande.",
       type: "multi",
       options: ["Wave", "Orange Money", "MTN MoMo", "Moov Money", "Cash à la livraison"],
       required: false,
     },
     {
       id: "style",
-      question: "Quelle ambiance voulez-vous pour votre site ?",
-      why: "Pour choisir couleurs, typographies et photos.",
+      question: "Quel style te plaît ?",
+      why: "Ce choix guide les couleurs, les photos et la typographie.",
       type: "single",
       options: s === "food" ? styleOptions.food : styleOptions.default,
       required: false,

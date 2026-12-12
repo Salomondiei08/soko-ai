@@ -13,23 +13,24 @@ export function WaitingForAnswersCard({
   questions,
   onAnswerChange,
 }: WaitingForAnswersCardProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(true);
   const [activeQuestionId, setActiveQuestionId] = useState<string | null>(null);
   const [customText, setCustomText] = useState("");
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#14151C] overflow-hidden shadow-xl animate-in fade-in duration-200">
+    <div className="border-t border-white/10 overflow-hidden animate-in fade-in duration-200">
       {/* CARD HEADER (SCREENSHOT 2 STYLE) */}
       <button
         type="button"
+        aria-expanded={!isCollapsed}
         onClick={() => setIsCollapsed(!isCollapsed)}
-        className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-white/2 transition cursor-pointer border-b border-white/6"
+        className="w-full py-3.5 flex items-center justify-between text-left hover:bg-white/2 transition cursor-pointer border-b border-white/6"
       >
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-zinc-200">
-            Votre cahier des charges
+            Tes réponses
           </span>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+
         </div>
         <div className="text-slate-400 hover:text-white transition">
           {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
@@ -43,7 +44,7 @@ export function WaitingForAnswersCard({
             const isEditing = activeQuestionId === q.id;
 
             return (
-              <div key={q.id} className="p-4 sm:p-5 space-y-2 hover:bg-white/[0.015] transition">
+              <div key={q.id} className="py-4 space-y-2 hover:bg-white/[0.015] transition">
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1 flex-1">
                     <p className="text-sm font-medium text-slate-400">

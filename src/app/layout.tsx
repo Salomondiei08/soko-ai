@@ -29,13 +29,13 @@ export default function RootLayout({
     <html
       lang="fr"
       suppressHydrationWarning
-      className="h-full antialiased dark font-sans"
+      className="h-full antialiased font-sans"
     >
       <body className="min-h-screen overflow-x-hidden bg-black text-white selection:bg-white/20 selection:text-white">
         <ThemeProvider
           attribute="class"
           storageKey="soko-theme"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem={false}
         >
           <ConvexClientProvider>{children}</ConvexClientProvider>
