@@ -4,7 +4,7 @@
 Give merchants a live example of their shop while they write the first description.
 
 ## Branch
-main
+feat/soko-storefront-experience
 
 ## Done
 Five full-screen campaigns now respond to the merchant’s description. The prompt stays centered while the photo, example and product change together. The photo strip, arrows and horizontal swipes select a shop. Hovering over the product marker reveals a price, and the marker or shop name opens the sample catalog. The focused editor carries through the selected photo and supports trying an example and restoring the prior draft.
@@ -34,6 +34,8 @@ Verify generation with a configured provider. Replace sample inventory, prices a
 No model provider key is configured locally. The guided studio uses sample content. Live orders, publishing and payment processing remain unverified.
 
 ## Last Verified
+2026-12-13. Rebuilt the production app and reran the shop discovery checks and four guided catalog cases against the proposed changes. All passed. Lint across the changed TypeScript files found no errors and 32 warnings, covering image elements and unused variables. Desktop and mobile captures are in docs/screenshots.
+
 2026-12-12. The production build, changed-file lint, shop asset checks and four sample catalog tests passed. Browser checks covered the opening and expanded editor at 320 × 568, 390 × 844 and 1440 × 900, plus tablet and wide laptop layouts. Tested both themes, matching as you type, the hover price, product preview, swipe, example undo, outside click, Escape and reduced motion. Keyboard submission reached Studio with the typed description. Live provider generation remains unverified.
 
 2026-12-12. Measured the form at the viewport midpoint on 1440 × 900, 1366 × 720, 1024 × 768, 768 × 1024 and 390 × 844 layouts. On 320 × 568 it sits 17 pixels lower. Checked both themes, dragging, shop previews, opening the editor, closing it by clicking outside or pressing Escape, draft retention and direct keyboard submission to Studio with reduced motion. The production build, changed component lint, shop checks and four guided examples passed.
