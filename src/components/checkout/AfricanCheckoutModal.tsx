@@ -135,24 +135,23 @@ export function AfricanCheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-slate-900 border border-slate-700/60 shadow-2xl p-4 sm:p-6 text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200">
+      <div role="dialog" aria-modal="true" aria-label="Finaliser votre commande" className="relative w-full max-w-xl max-h-[94dvh] overflow-y-auto rounded-2xl bg-zinc-950 border border-zinc-700/60 shadow-2xl p-4 sm:p-6 text-zinc-100">
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
           <div>
             <div className="flex items-center gap-2">
-              <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <h3 className="text-xl font-bold tracking-tight text-white">
+              <h3 className="text-xl font-semibold tracking-tight text-white">
                 Finaliser votre commande
               </h3>
             </div>
-            <p className="text-sm text-slate-300 mt-0.5">{store.storeName}</p>
+            <p className="text-sm text-zinc-300 mt-0.5">{store.storeName}</p>
           </div>
           <button
             aria-label="Fermer"
             disabled={isProcessing}
             onClick={onClose}
-            className="rounded-full min-h-11 min-w-11 p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            className="rounded-full min-h-11 min-w-11 p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
           >
             <X className="h-5 w-5" />
           </button>
@@ -162,7 +161,7 @@ export function AfricanCheckoutModal({
           {/* 1. Coordonnées client */}
           <div className="space-y-3">
             <label className="text-base font-semibold text-white flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5 text-blue-300" /> Vos informations
+              <User className="h-3.5 w-3.5 text-zinc-100" /> Vos informations
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -173,7 +172,7 @@ export function AfricanCheckoutModal({
                   placeholder="Votre nom complet"
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full rounded-xl bg-slate-800/80 border border-slate-700 px-3.5 py-2.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-blue-400"
+                  className="w-full rounded-xl bg-zinc-800/80 border border-zinc-700 px-3.5 py-2.5 text-base text-white placeholder-zinc-400 focus:outline-none focus:border-zinc-200"
                 />
               </div>
               <div>
@@ -184,7 +183,7 @@ export function AfricanCheckoutModal({
                   placeholder="Téléphone"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="w-full rounded-xl bg-slate-800/80 border border-slate-700 px-3.5 py-2.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-blue-400"
+                  className="w-full rounded-xl bg-zinc-800/80 border border-zinc-700 px-3.5 py-2.5 text-base text-white placeholder-zinc-400 focus:outline-none focus:border-zinc-200"
                 />
               </div>
             </div>
@@ -193,30 +192,31 @@ export function AfricanCheckoutModal({
           {/* 2. Logistique & Repère Africain */}
           <div className="space-y-3">
             <label className="text-base font-semibold text-white flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-blue-300" /> Livraison
+              <MapPin className="h-3.5 w-3.5 text-zinc-100" /> Livraison
             </label>
 
             <div className="space-y-2">
-              <label className="text-sm text-slate-300">Zone</label>
+              <label className="text-sm text-zinc-300">Zone</label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {store.deliveryZones.map((zone) => (
                   <button
                     key={zone.id}
+                    aria-pressed={selectedZoneId === zone.id}
                     type="button"
                     onClick={() => setSelectedZoneId(zone.id)}
-                    className={`flex items-center justify-between p-3 rounded-xl border text-left transition ${
+                    className={`flex items-center justify-between gap-3 p-3 rounded-xl border text-left transition ${
                       selectedZoneId === zone.id
-                        ? "border-blue-400 bg-blue-500/10 text-white font-medium"
-                        : "border-slate-800 bg-slate-800/40 text-slate-300 hover:border-slate-700"
+                        ? "border-zinc-200 bg-zinc-800 text-white font-medium"
+                        : "border-zinc-800 bg-zinc-800/40 text-zinc-300 hover:border-zinc-700"
                     }`}
                   >
                     <div>
-                      <div className="text-xs font-medium">{zone.name}</div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
+                      <div className="text-sm font-medium">{zone.name}</div>
+                      <div className="text-[13px] text-zinc-400 mt-0.5">
                         {zone.estimatedTime}
                       </div>
                     </div>
-                    <div className="text-xs font-semibold text-blue-300">
+                    <div className="text-sm font-semibold tabular-nums whitespace-nowrap text-zinc-100">
                       {formatPrice(zone.fee)}
                     </div>
                   </button>
@@ -225,7 +225,7 @@ export function AfricanCheckoutModal({
             </div>
 
             <div>
-              <label className="text-sm text-slate-300 block mb-1">
+              <label className="text-sm text-zinc-300 block mb-1">
                 Repère pour le livreur
               </label>
               <input
@@ -234,7 +234,7 @@ export function AfricanCheckoutModal({
                 placeholder="Ex. près de la pharmacie"
                 value={deliveryLandmark}
                 onChange={(e) => setDeliveryLandmark(e.target.value)}
-                className="w-full rounded-xl bg-slate-800/80 border border-slate-700 px-3.5 py-2.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-blue-400"
+                className="w-full rounded-xl bg-zinc-800/80 border border-zinc-700 px-3.5 py-2.5 text-base text-white placeholder-zinc-400 focus:outline-none focus:border-zinc-200"
               />
             </div>
           </div>
@@ -242,7 +242,7 @@ export function AfricanCheckoutModal({
           {/* 3. Mode de paiement */}
           <div className="space-y-3">
             <label className="text-base font-semibold text-white flex items-center gap-1.5">
-              <Smartphone className="h-3.5 w-3.5 text-blue-300" /> Mode de
+              <Smartphone className="h-3.5 w-3.5 text-zinc-100" /> Mode de
               règlement
             </label>
 
@@ -253,32 +253,32 @@ export function AfricanCheckoutModal({
                   type="button"
                   aria-pressed={paymentMethod === method}
                   onClick={() => setChoice(method)}
-                  className="min-h-11 rounded-xl border border-slate-600 px-4 text-sm aria-pressed:border-blue-300 aria-pressed:bg-blue-900"
+                  className="min-h-11 rounded-xl border border-zinc-600 px-4 text-sm aria-pressed:border-zinc-200 aria-pressed:bg-zinc-800"
                 >
                   {paymentLabels[method]}
                 </button>
               ))}
             </div>
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-zinc-300">
               Aucun paiement en ligne. Le règlement se fait avec la boutique.
             </p>
           </div>
 
           {/* Récapitulatif montants */}
-          <div className="rounded-2xl bg-slate-800/60 border border-slate-700/70 p-4 space-y-2">
-            <div className="flex justify-between gap-2 text-sm text-slate-300">
+          <div className="rounded-2xl bg-zinc-800/60 border border-zinc-700/70 p-4 space-y-2">
+            <div className="flex justify-between gap-2 text-sm text-zinc-300">
               <span>
                 Total articles ({cart.reduce((a, b) => a + b.quantity, 0)})
               </span>
-              <span>{formatPrice(itemsTotal)}</span>
+              <span className="whitespace-nowrap tabular-nums">{formatPrice(itemsTotal)}</span>
             </div>
-            <div className="flex justify-between gap-2 text-sm text-slate-300">
+            <div className="flex justify-between gap-2 text-sm text-zinc-300">
               <span>Frais de livraison ({selectedZone?.name})</span>
-              <span>{formatPrice(deliveryFee)}</span>
+              <span className="whitespace-nowrap tabular-nums">{formatPrice(deliveryFee)}</span>
             </div>
-            <div className="border-t border-slate-700 pt-2 flex justify-between text-base font-bold text-white">
-              <span>Total net</span>
-              <span className="text-blue-300">{formatPrice(grandTotal)}</span>
+            <div className="border-t border-zinc-700 pt-2 flex justify-between text-lg font-semibold tabular-nums text-white">
+              <span>Total</span>
+              <span className="whitespace-nowrap text-zinc-100">{formatPrice(grandTotal)}</span>
             </div>
           </div>
 
@@ -291,7 +291,7 @@ export function AfricanCheckoutModal({
             type="button"
             onClick={handleConfirmOrder}
             disabled={isProcessing}
-            className="w-full rounded-xl bg-blue-600 px-4 py-3 text-base font-semibold text-white disabled:opacity-60"
+            className="w-full rounded-xl bg-white px-4 py-3 text-base font-semibold text-zinc-950 disabled:opacity-60"
           >
             {isProcessing
               ? "Enregistrement…"

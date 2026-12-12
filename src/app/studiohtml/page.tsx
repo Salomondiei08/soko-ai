@@ -1,5 +1,7 @@
 "use client";
 
+import { StudioBrief } from "@/components/studio/StudioBrief";
+
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useMutation } from "convex/react";
 import { useSearchParams } from "next/navigation";
@@ -86,7 +88,7 @@ function HtmlStudio() {
   const landingPrompt = searchParams.get("prompt") || "";
 
   const [step, setStep] = useState<"questions" | "workspace">("questions");
-  const [landingInput, setLandingInput] = useState(landingPrompt);
+
 
   // Flux découverte
   const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
@@ -141,7 +143,7 @@ function HtmlStudio() {
     return () => clearInterval(timer);
   }, [step, isGenerating]);
 
-  const effectivePrompt = landingPrompt || landingInput;
+  const effectivePrompt = landingPrompt;
 
   const setAnswer = (id: string, value: string) =>
     setAnswers((prev) => ({ ...prev, [id]: value }));
@@ -275,28 +277,14 @@ function HtmlStudio() {
     return (
       <div className="min-h-screen bg-[#08080A] text-white px-4 py-10">
         <div className="max-w-3xl mx-auto space-y-8">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="text-xs text-slate-500 hover:text-slate-300 inline-flex items-center gap-1">
-              <ArrowLeft className="h-3 w-3" /> Accueil
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-zinc-300 hover:text-white">
+              <ArrowLeft className="size-4" /> Accueil
             </Link>
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-bold">
-              <Sparkles className="h-3.5 w-3.5" /> Studio Code — site écrit par l&apos;IA
-            </span>
+            <span className="text-sm font-semibold text-zinc-200">Studio HTML</span>
           </div>
 
-          <div className="bg-[#101014] border border-white/10 rounded-2xl p-5">
-            <p className="text-[11px] uppercase tracking-widest text-slate-500 mb-2">Votre demande</p>
-            {!landingPrompt && (
-              <textarea
-                rows={2}
-                placeholder="Décrivez votre boutique ici…"
-                value={landingInput}
-                onChange={(e) => setLandingInput(e.target.value)}
-                className="w-full mb-4 rounded-xl bg-black/40 border border-white/10 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 resize-none"
-              />
-            )}
-            {landingPrompt && <p className="text-sm text-slate-200 leading-relaxed">{landingPrompt}</p>}
-          </div>
+          <StudioBrief prompt={effectivePrompt} />
 
           {isLoadingDiscovery && (
             <div className="flex items-center gap-3 text-sm text-purple-300 justify-center py-8">
@@ -314,13 +302,13 @@ function HtmlStudio() {
               {discovery.questions.map((q, idx) => (
                 <div key={q.id} className="bg-[#101014] border border-white/10 rounded-2xl p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold text-white">
-                      <span className="text-slate-500 mr-2">{idx + 1}.</span>
+                    <p className="text-base font-semibold text-white">
+                      <span className="text-slate-400 mr-2">{idx + 1}.</span>
                       {q.question}
                       {q.required && <span className="text-rose-400 ml-1">*</span>}
                     </p>
                   </div>
-                  {q.why && <p className="text-xs text-slate-500">💡 {q.why}</p>}
+                  {q.why && <p className="text-sm text-slate-400"> {q.why}</p>}
 
                   {q.type === "text" ? (
                     <input
@@ -328,7 +316,7 @@ function HtmlStudio() {
                       placeholder={q.placeholder || "Votre réponse…"}
                       value={answers[q.id] || ""}
                       onChange={(e) => setAnswer(q.id, e.target.value)}
-                      className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500"
+                      className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-2.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-purple-500"
                     />
                   ) : (
                     <div className="flex flex-wrap gap-2">
@@ -352,7 +340,7 @@ function HtmlStudio() {
                                 setAnswer(q.id, opt);
                               }
                             }}
-                            className={`px-3.5 py-2 rounded-xl text-xs font-medium border transition text-left ${
+                            className={`min-h-11 px-3.5 py-2 rounded-xl text-sm font-medium border transition text-left ${
                               selected
                                 ? "bg-purple-500/20 border-purple-500/50 text-purple-100"
                                 : "bg-white/5 border-white/10 text-slate-300 hover:border-white/25 hover:text-white"
@@ -367,10 +355,10 @@ function HtmlStudio() {
                         <button
                           type="button"
                           onClick={() => setAnswer(q.id, "Non précisé")}
-                          className={`px-3.5 py-2 rounded-xl text-xs border transition ${
+                          className={`min-h-11 px-3.5 py-2 rounded-xl text-sm border transition ${
                             answers[q.id] === "Non précisé"
                               ? "bg-white/10 border-white/25 text-white"
-                              : "bg-transparent border-white/10 text-slate-500 hover:text-slate-300"
+                              : "bg-transparent border-white/10 text-slate-400 hover:text-slate-300"
                           }`}
                         >
                           Non précisé
@@ -385,7 +373,7 @@ function HtmlStudio() {
                       placeholder="Ou saisissez votre numéro WhatsApp ici…"
                       value={whatsappFallback}
                       onChange={(e) => setWhatsappFallback(e.target.value)}
-                      className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-2.5 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-purple-500"
+                      className="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-2.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-purple-500"
                     />
                   )}
                 </div>
@@ -399,7 +387,7 @@ function HtmlStudio() {
                 {isGenerating ? (
                   <><Loader2 className="h-4 w-4 animate-spin" /> Création de 3 designs… (1-2 min)</>
                 ) : (
-                  <><Sparkles className="h-4 w-4" /> Générer 3 designs sur-mesure</>
+                  <><Sparkles className="h-4 w-4" /> Créer les 3 modèles</>
                 )}
               </button>
             </div>
@@ -417,7 +405,7 @@ function HtmlStudio() {
           <span className="h-8 w-8 rounded-lg bg-purple-600 flex items-center justify-center font-black shrink-0">S</span>
           <div className="min-w-0">
             <p className="text-sm font-bold truncate">{active?.meta.storeName || "Génération en cours…"}</p>
-            <p className="text-[10px] text-slate-500 font-mono truncate">{active ? `/store/${active.meta.slug}` : "code sur-mesure"}</p>
+            <p className="text-xs text-slate-400 font-mono truncate">{active ? `/store/${active.meta.slug}` : "code sur-mesure"}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -473,7 +461,7 @@ function HtmlStudio() {
                     sendEdit();
                   }
                 }}
-                className="flex-1 rounded-xl bg-black/40 border border-white/10 px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 resize-none max-h-28"
+                className="flex-1 rounded-xl bg-black/40 border border-white/10 px-3 py-2.5 text-base text-white placeholder-slate-400 focus:outline-none focus:border-purple-500 resize-none max-h-28"
               />
               <button
                 onClick={sendEdit}
@@ -574,7 +562,7 @@ function HtmlStudio() {
                   className="w-full h-full grow"
                 />
               </div>
-              <p className="mt-3 text-[10px] text-slate-500 text-center">Aperçu interactif sécurisé (iframe sandbox) — variante {active.id} : {active.label}</p>
+              <p className="mt-3 text-xs text-slate-400 text-center">Aperçu interactif sécurisé (iframe sandbox) — variante {active.id} : {active.label}</p>
               <div ref={previewEndRef} />
             </>
           ) : !isGenerating ? (

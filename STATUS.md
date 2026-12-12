@@ -1,12 +1,14 @@
 # Soko
 
 ## Current Focus
-Show the customer journey with a working fashion example while keeping Soko’s dark landing page.
+Keep typography legible from the animated homepage through store creation and checkout.
 
 ## Branch
 main
 
 ## Done
+Local DM Sans and Playfair Display now cover the interface and editorial headings. The animated phrase moves as a unit. Store themes resolve their saved font families locally. Narrow layouts keep amounts together and both code studios accept briefs from direct visits.
+
 The walkthrough plays once as it enters view. Four fashion photographs fan out, the featured image becomes the checkout thumbnail, and the order appears as a message. Visitors can pause, replay or take over at any point. Reduced motion keeps manual controls.
 
 Replaced overlapping feature panels and the fictional balance with a Naya Studio walkthrough. The example shares its catalog with the guided studio. Customers can select a garment, calculate a district fee, choose payment and preview a WhatsApp message without placing an order.
@@ -20,6 +22,8 @@ Verify generation with a configured provider. Replace sample inventory, prices a
 No model provider key is configured locally. The guided studio uses sample content. Live orders, publishing and payment processing remain unverified.
 
 ## Last Verified
+2026-12-12. Production build, TypeScript, font and contrast assertions and four guided catalog tests passed. Changed files had 17 lint warnings and no errors. Browser checks covered 320, 390 and 1440 pixel layouts, both code studio entry forms, the guided fashion storefront and a 49,500 FCFA checkout preview. No order was submitted.
+
 2026-12-12. Production build, TypeScript and component lint passed. Reviewed the desktop sequence frame by frame, checked mobile pause and replay at 390px and completed the manual path with reduced motion at 320px. The local capture is in .repro/soko-walkthrough.mp4.
 
 2026-12-12. The walkthrough passed production build, TypeScript, component lint and four catalog checks. Browser checks covered 320, 390, 1296 and 1816 pixel widths and both themes. Changing the delivery district on a 48,000 FCFA order changed the total from 49,500 to 50,000 FCFA. No payment or message was sent.

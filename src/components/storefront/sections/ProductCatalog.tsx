@@ -39,7 +39,7 @@ export function ProductCatalog({
     return (
       <button
         onClick={() => addToCart(product)}
-        style={{ backgroundColor: isJustAdded ? "#10B981" : store.primaryColor, color: "#FFFFFF" }}
+        style={{ backgroundColor: isJustAdded ? "#065F46" : store.primaryColor, color: isJustAdded ? "#FFFFFF" : t.onPrimary }}
         className={`${full ? "flex-1" : ""} min-h-11 py-2.5 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-1.5 shadow-sm hover:brightness-110 active:scale-[0.98] transition cursor-pointer`}
       >
         {isJustAdded ? (
@@ -63,11 +63,11 @@ export function ProductCatalog({
 
   const Price = ({ product, size = "lg" }: { product: ProductItem; size?: "lg" | "sm" }) => (
     <div className="flex items-baseline gap-2">
-      <span style={{ color: t.strong }} className={`${size === "lg" ? "text-lg" : "text-base"} font-black tracking-tight`}>
+      <span style={{ color: t.strong }} className={`${size === "lg" ? "text-lg" : "text-base"} font-semibold tracking-tight tabular-nums`}>
         {formatPrice(product.price)}
       </span>
       {product.originalPrice && (
-        <span className="text-xs text-slate-400 line-through">{formatPrice(product.originalPrice)}</span>
+        <span className="text-sm opacity-75 line-through">{formatPrice(product.originalPrice)}</span>
       )}
     </div>
   );
@@ -83,18 +83,18 @@ export function ProductCatalog({
           <div className="relative aspect-[4/3] w-full bg-black/10 overflow-hidden">
             <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
             {product.badge && (
-              <span style={{ backgroundColor: store.primaryColor }} className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-bold text-white uppercase tracking-wider shadow-md">
+              <span style={{ backgroundColor: store.primaryColor, color: t.onPrimary }} className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-bold text-white uppercase tracking-wider shadow-md">
                 {product.badge}
               </span>
             )}
             {product.originalPrice && product.originalPrice > product.price && (
-              <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-600 text-[10px] font-bold text-white uppercase shadow-md">Promo</span>
+              <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-600 text-xs font-bold text-white uppercase shadow-md">Promo</span>
             )}
           </div>
           <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
             <div className="space-y-1">
-              <h4 style={{ color: t.strong }} className="font-bold text-sm sm:text-base leading-snug line-clamp-1">{product.name}</h4>
-              <p style={{ color: t.muted }} className="text-xs line-clamp-2 leading-relaxed">{product.description}</p>
+              <h4 style={{ color: t.strong }} className="font-semibold text-base leading-snug">{product.name}</h4>
+              <p style={{ color: t.muted }} className="text-sm line-clamp-2 leading-relaxed">{product.description}</p>
             </div>
             <div className="pt-2 border-t border-black/5 dark:border-white/5 space-y-3">
               <Price product={product} />
@@ -121,13 +121,13 @@ export function ProductCatalog({
           <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[380px] overflow-hidden">
             <img src={feature.image} alt={feature.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
             {feature.badge && (
-              <span style={{ backgroundColor: store.primaryColor }} className="absolute top-4 left-4 px-3 py-1 rounded-full text-[10px] font-bold text-white uppercase tracking-wider shadow-lg">
+              <span style={{ backgroundColor: store.primaryColor, color: t.onPrimary }} className="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold text-white uppercase tracking-wider shadow-lg">
                 {feature.badge}
               </span>
             )}
           </div>
           <div className="p-6 sm:p-10 flex flex-col justify-center space-y-4">
-            <span style={{ color: store.primaryColor }} className="text-[11px] font-bold uppercase tracking-[0.3em]">Pièce maîtresse</span>
+            <span style={{ color: store.primaryColor }} className="text-xs font-semibold uppercase tracking-[0.12em]">Pièce maîtresse</span>
             <h4 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl sm:text-4xl font-medium tracking-tight">{feature.name}</h4>
             <p style={{ color: t.muted }} className="text-sm leading-relaxed">{feature.description}</p>
             <Price product={feature} />
@@ -170,7 +170,7 @@ export function ProductCatalog({
           <div className={`relative overflow-hidden ${i % 3 === 0 ? "aspect-[3/4]" : i % 3 === 1 ? "aspect-square" : "aspect-[4/5]"}`}>
             <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
             {product.badge && (
-              <span style={{ backgroundColor: store.primaryColor }} className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-bold text-white uppercase tracking-wider shadow-md">{product.badge}</span>
+              <span style={{ backgroundColor: store.primaryColor, color: t.onPrimary }} className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-bold text-white uppercase tracking-wider shadow-md">{product.badge}</span>
             )}
           </div>
           <div className="p-4 space-y-2.5">
@@ -192,7 +192,7 @@ export function ProductCatalog({
           </div>
           <div className="flex-1 min-w-0">
             <h4 style={{ color: t.strong }} className="font-bold text-sm line-clamp-1">{product.name}</h4>
-            <p style={{ color: t.muted }} className="text-xs line-clamp-1 mt-0.5">{product.description}</p>
+            <p style={{ color: t.muted }} className="text-sm line-clamp-1 mt-0.5">{product.description}</p>
             <div className="mt-2"><Price product={product} size="sm" /></div>
           </div>
           <div className="hidden sm:flex items-center gap-2 shrink-0">
@@ -201,7 +201,7 @@ export function ProductCatalog({
           </div>
           <button
             onClick={() => addToCart(product)}
-            style={{ backgroundColor: store.primaryColor, color: "#FFFFFF" }}
+            style={{ backgroundColor: store.primaryColor, color: t.onPrimary }}
             className="sm:hidden h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
           >
             <Plus className="h-4 w-4 stroke-[3]" />
@@ -224,17 +224,17 @@ export function ProductCatalog({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b pb-4" style={{ borderColor: t.border }}>
         <div>
           <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl sm:text-4xl font-medium tracking-tight">{title}</h3>
-          <p style={{ color: t.muted }} className="text-xs sm:text-sm mt-1">{subtitle}</p>
+          <p style={{ color: t.muted }} className="text-sm mt-1">{subtitle}</p>
         </div>
         <span style={{ color: t.muted }} className="text-sm">{filteredProducts.length} {filteredProducts.length > 1 ? "articles" : "article"}</span>
       </div>
 
       {store.categories && store.categories.length > 1 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setSelectedCategory("all")}
-            style={selectedCategory === "all" ? { backgroundColor: store.primaryColor, color: "#FFFFFF" } : { backgroundColor: t.isDark ? "#171A24" : "#FFFFFF", borderColor: t.border, color: t.isDark ? "#D1D5DB" : "#4B5563" }}
-            className="min-h-11 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition border cursor-pointer shadow-xs"
+            style={selectedCategory === "all" ? { backgroundColor: store.primaryColor, color: t.onPrimary } : { backgroundColor: t.isDark ? "#171A24" : "#FFFFFF", borderColor: t.border, color: t.isDark ? "#D1D5DB" : "#4B5563" }}
+            className="min-h-11 px-3 py-2 rounded-full text-sm font-medium transition border cursor-pointer shadow-xs"
           >
             Tous les articles
           </button>
@@ -242,8 +242,8 @@ export function ProductCatalog({
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              style={selectedCategory === cat.id ? { backgroundColor: store.primaryColor, color: "#FFFFFF" } : { backgroundColor: t.isDark ? "#171A24" : "#FFFFFF", borderColor: t.border, color: t.isDark ? "#D1D5DB" : "#4B5563" }}
-              className="min-h-11 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition border cursor-pointer shadow-xs"
+              style={selectedCategory === cat.id ? { backgroundColor: store.primaryColor, color: t.onPrimary } : { backgroundColor: t.isDark ? "#171A24" : "#FFFFFF", borderColor: t.border, color: t.isDark ? "#D1D5DB" : "#4B5563" }}
+              className="min-h-11 px-3 py-2 rounded-full text-sm font-medium transition border cursor-pointer shadow-xs"
             >
               {cat.icon && <span className="mr-1.5">{cat.icon}</span>}
               {cat.name}
@@ -277,7 +277,7 @@ export function ProductCatalog({
           href={`https://wa.me/${(store.merchantWhatsapp || "2250700000000").replace(/[^0-9]/g, "")}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-full border transition hover:opacity-80"
+          className="inline-flex items-center gap-2 text-sm font-semibold px-5 py-3 rounded-full border transition hover:opacity-80"
           style={{ borderColor: store.primaryColor, color: store.primaryColor }}
         >
           <span>Une question ? Commandez sur WhatsApp</span>

@@ -311,7 +311,7 @@ export function ApprovalCard({
         <span
           aria-hidden="true"
           className={cn(
-            "grid size-5 shrink-0 place-items-center text-muted-foreground",
+            "hidden sm:grid size-5 shrink-0 place-items-center text-muted-foreground",
             getStatusClass(status),
           )}
         >
@@ -332,12 +332,12 @@ export function ApprovalCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-start gap-3">
-            <h3 className="min-w-0 flex-1 text-base font-medium leading-5 text-foreground">
+            <h3 className="min-w-0 flex-1 text-lg font-semibold leading-snug tracking-tight text-foreground">
               {displayTitle}
             </h3>
             {questionMode && interactive ? (
               multipleQuestions ? (
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground/65">
+                <span className="shrink-0 text-sm tabular-nums text-muted-foreground">
                   {t("stepCount", {
                     current: currentStep + 1,
                     total: questions.length,

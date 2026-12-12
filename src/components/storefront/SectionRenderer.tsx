@@ -129,10 +129,10 @@ export function SectionRenderer({
             className="rounded-3xl border p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm overflow-hidden relative"
           >
             <div className="space-y-3 max-w-xl">
-              <span style={{ backgroundColor: store.primaryColor }} className="inline-block px-3 py-1 rounded-full text-[10px] font-bold text-white uppercase tracking-wider shadow-sm">
+              <span style={{ backgroundColor: store.primaryColor, color: t.onPrimary }} className="inline-block px-3 py-1 rounded-full text-xs font-bold text-white uppercase tracking-wider shadow-sm">
                 {badge}
               </span>
-              <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl sm:text-3xl font-black tracking-tight">{title}</h3>
+              <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl sm:text-3xl font-semibold tracking-tight">{title}</h3>
               <p style={{ color: t.muted }} className="text-xs sm:text-sm leading-relaxed">{desc}</p>
               <div className="pt-2">
                 <a href="#catalog" style={{ backgroundColor: store.primaryColor }} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white shadow-md hover:brightness-110 transition active:scale-95">
@@ -167,7 +167,7 @@ export function SectionRenderer({
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Histoire & Engagement</span>
               </div>
-              <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl sm:text-3xl font-black tracking-tight">{title}</h3>
+              <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl sm:text-3xl font-semibold tracking-tight">{title}</h3>
               <p style={{ color: t.isDark ? "#9CA3AF" : "#57534E" }} className="text-sm sm:text-base leading-relaxed">{content}</p>
               {highlights.length > 0 && (
                 <div className="pt-2 flex flex-wrap gap-2.5">
@@ -204,7 +204,7 @@ export function SectionRenderer({
       return (
         <section className="py-8 px-4 sm:px-6 max-w-6xl mx-auto w-full space-y-6">
           <div className="text-center space-y-1">
-            <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl font-black tracking-tight">{title}</h3>
+            <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl font-semibold tracking-tight">{title}</h3>
             <p style={{ color: t.muted }} className="text-xs">{subtitle}</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -220,7 +220,7 @@ export function SectionRenderer({
                 </div>
                 <div className="pt-2 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
                   <span style={{ color: t.strong }} className="text-xs font-bold">{tm.name}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-medium">{tm.location}</span>
+                  <span className="text-xs px-2 py-0.5 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-medium">{tm.location}</span>
                 </div>
               </div>
             ))}

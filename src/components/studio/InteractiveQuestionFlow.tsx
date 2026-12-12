@@ -124,14 +124,14 @@ export function InteractiveQuestionFlow({
   if (phase === "describe") {
     return (
       <div className="rounded-2xl border border-zinc-800 bg-[#121215] p-5 space-y-3 shadow-xl animate-in fade-in duration-200">
-        <div className="flex items-center gap-2 text-zinc-300 text-xs font-semibold">
+        <div className="flex items-center gap-2 text-zinc-300 text-sm font-semibold">
           <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
           Commençons par votre projet
         </div>
-        <h4 className="text-sm font-bold text-white">
+        <h4 className="text-base font-semibold text-white">
           Que vendez-vous et à qui ?
         </h4>
-        <p className="text-xs text-zinc-400">
+        <p className="text-sm text-zinc-400">
           Décrivez votre commerce en une phrase (ex : &ldquo;Un garbadrome à
           Marcory qui vend attiéké et thon frit en livraison&rdquo;).
         </p>
@@ -154,7 +154,7 @@ export function InteractiveQuestionFlow({
             type="button"
             disabled={!effectivePrompt.trim()}
             onClick={() => analyze(effectivePrompt.trim())}
-            className="px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 text-zinc-950 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+            className="px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-40 text-zinc-950 text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-sm"
           >
             <Send className="h-3.5 w-3.5" />
             <span>Continuer</span>
@@ -192,7 +192,7 @@ export function InteractiveQuestionFlow({
   // ───────────── PHASE ERROR ─────────────
   if (phase === "error") {
     return (
-      <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 space-y-3 text-xs">
+      <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 space-y-3 text-sm">
         <p className="text-red-300 font-semibold">
           Je n&apos;ai pas réussi à analyser votre demande.
         </p>
@@ -217,7 +217,7 @@ export function InteractiveQuestionFlow({
       title: q.question,
       required: q.required,
       description: q.why ? (
-        <span className="flex items-center gap-1.5 text-xs text-amber-300/80">
+        <span className="flex items-center gap-1.5 text-sm text-zinc-300">
           <Lightbulb className="h-3 w-3 text-amber-400 shrink-0" />
           {q.why}
         </span>

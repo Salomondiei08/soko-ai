@@ -4,34 +4,23 @@ import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-export interface TextWordFlipProps
-  extends Omit<React.ComponentPropsWithoutRef<"span">, "children"> {
+export interface TextWordFlipProps extends Omit<
+  React.ComponentPropsWithoutRef<"span">,
+  "children"
+> {
   /** Words / phrases to cycle through. */
   words: string[];
   /** Hold time per word before flipping, in milliseconds. */
   duration?: number;
-  /** Stagger delay between letters, in seconds. */
-  letterDelay?: number;
-  /** Stagger delay between words inside a phrase, in seconds. */
-  wordDelay?: number;
   /** Pause the cycle. */
   paused?: boolean;
 }
 
 const DEFAULT_WORDS = ["better", "modern", "beautiful", "awesome"] as const;
 
-/**
- * TextWordFlip
- *
- * Cycles words with a spring flip: letters blur-stagger in, then the word
- * exits up-right with blur + scale. Distinct from TextFlip (3D glyph flip).
- * Reduced-motion safe.
- */
 export function TextWordFlip({
   words: wordsProp,
   duration = 2000,
-  letterDelay = 0.04,
-  wordDelay = 0.25,
   paused = false,
   className,
   ...props
@@ -48,7 +37,10 @@ export function TextWordFlip({
   const [reduceMotion, setReduceMotion] = React.useState(false);
 
   React.useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    ) {
       return;
     }
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -72,68 +64,42 @@ export function TextWordFlip({
 
   const safeIndex = index % words.length;
   const currentWord = words[safeIndex] ?? "";
-  const phraseParts = currentWord.split(" ").filter(Boolean);
 
   if (reduceMotion) {
     return (
-      <span className={cn("inline-block relative text-left", className)} {...props}>
+      <span
+        className={cn("inline-block relative text-left", className)}
+        {...props}
+      >
         {currentWord}
       </span>
     );
   }
 
   return (
-    <span className={cn("inline-block relative text-left", className)} {...props}>
-      <AnimatePresence onExitComplete={() => setIsAnimating(false)}>
+    <span
+      className={cn("inline-block relative text-left", className)}
+      {...props}
+    >
+      <AnimatePresence
+        initial={false}
+        onExitComplete={() => setIsAnimating(false)}
+      >
         <motion.span
-          key={`${safeIndex}-${currentWord}`}
-          className="inline-block relative whitespace-nowrap will-change-transform"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          key={currentWord}
+          className="inline-block whitespace-nowrap"
+          initial={{ opacity: 0, y: "0.3em", filter: "blur(5px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={{
             opacity: 0,
-            y: -40,
-            x: 40,
-            filter: "blur(8px)",
-            scale: 2,
+            y: "-0.28em",
+            filter: "blur(4px)",
             position: "absolute",
+            left: 0,
           }}
-          transition={{
-            type: "spring",
-            stiffness: 100,
-            damping: 10,
-          }}
+          transition={{ duration: 0.46, ease: [0.22, 0.76, 0.18, 1] }}
         >
-          {phraseParts.map((word, wordIndex) => (
-            <motion.span
-              key={`${word}-${wordIndex}`}
-              className="inline-block whitespace-nowrap"
-              initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{
-                delay: wordIndex * wordDelay,
-                duration: 0.3,
-              }}
-            >
-              {Array.from(word).map((letter, letterIndex) => (
-                <motion.span
-                  key={`${word}-${letterIndex}`}
-                  className="inline-block will-change-transform"
-                  initial={{ opacity: 0, y: 10, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{
-                    delay: wordIndex * wordDelay + letterIndex * letterDelay,
-                    duration: 0.2,
-                  }}
-                >
-                  {letter}
-                </motion.span>
-              ))}
-              {wordIndex < phraseParts.length - 1 ? (
-                <span className="inline-block">&nbsp;</span>
-              ) : null}
-            </motion.span>
-          ))}
+          {currentWord}
         </motion.span>
       </AnimatePresence>
     </span>

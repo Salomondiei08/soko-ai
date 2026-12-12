@@ -479,10 +479,10 @@ export function LovableWorkspace({
             <span className="hidden sm:block p-1.5 rounded-lg bg-orange-500/15 text-orange-400 border border-orange-500/25">
               <Store className="h-3.5 w-3.5" />
             </span>
-            <span className="truncate text-sm font-bold text-white tracking-tight">
+            <span className="truncate text-base font-semibold text-white tracking-tight">
               {flowStage === "ready" ? store.storeName : "Studio SokoAI"}
             </span>
-            <span className="hidden xl:block text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-400 font-mono">
+            <span className="hidden xl:block text-[13px] px-2 py-0.5 rounded-full bg-white/5 text-slate-400 font-mono">
               {flowStage === "ready" ? store.city : "Configuration"}
             </span>
           </div>
@@ -597,7 +597,7 @@ export function LovableWorkspace({
               if (m.role === "user") {
                 return (
                   <div key={m.id} className="flex justify-end">
-                    <div className="max-w-[90%] break-words rounded-2xl bg-[#1E202A] border border-white/10 px-4 py-2.5 text-xs text-white leading-relaxed shadow-sm">
+                    <div className="max-w-[90%] break-words rounded-2xl bg-[#1E202A] border border-white/10 px-4 py-2.5 text-sm text-white leading-relaxed shadow-sm">
                       <span className="line-clamp-3">{m.text}</span>
                     </div>
                   </div>
@@ -606,10 +606,10 @@ export function LovableWorkspace({
 
               return (
                 <div key={m.id} className="flex items-start gap-2.5">
-                  <div className="h-6 w-6 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0 text-xs font-bold">
+                  <div className="h-6 w-6 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0 text-sm font-bold">
                     S
                   </div>
-                  <div className="flex-1 rounded-2xl bg-[#14151C] border border-white/8 px-4 py-2.5 text-xs text-slate-200 leading-relaxed">
+                  <div className="flex-1 rounded-2xl bg-[#14151C] border border-white/8 px-4 py-2.5 text-sm text-slate-200 leading-relaxed">
                     {m.text}
                   </div>
                 </div>
@@ -759,10 +759,10 @@ export function LovableWorkspace({
               <div className="h-16 w-16 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-orange-400 flex items-center justify-center mx-auto shadow-inner">
                 <Sparkles className="h-8 w-8" />
               </div>
-              <h2 className="text-2xl font-black text-white">
+              <h2 className="text-2xl font-semibold text-white">
                 Votre boutique est en ligne !
               </h2>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+              <p className="text-sm text-slate-400 max-w-sm mx-auto">
                 Boutique synchronisée sur le Cloud Convex avec les paiements
                 Wave & Orange Money et le suivi des livraisons.
               </p>
@@ -770,12 +770,12 @@ export function LovableWorkspace({
 
             {/* URL Box */}
             <div className="bg-[#0A0A0E] border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-3">
-              <span className="text-xs font-mono text-orange-300 truncate">
+              <span className="text-sm font-mono text-orange-300 truncate">
                 {liveStoreUrl}
               </span>
               <button
                 onClick={copyToClipboard}
-                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition cursor-pointer"
+                className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-sm font-semibold transition cursor-pointer"
               >
                 {copiedLink ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
@@ -792,7 +792,7 @@ export function LovableWorkspace({
                 href={liveStoreUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-center gap-2 py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs transition shadow-lg shadow-purple-600/30"
+                className="flex items-center justify-center gap-2 py-3 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm transition shadow-lg shadow-purple-600/30"
               >
                 <ExternalLink className="h-4 w-4" />
                 <span>Ouvrir en direct</span>
@@ -802,7 +802,7 @@ export function LovableWorkspace({
                 href={`https://wa.me/?text=D%C3%A9couvrez%20notre%20boutique%20en%20ligne%20sur%20${encodeURIComponent(liveStoreUrl)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-bold text-xs transition"
+                className="flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 font-bold text-sm transition"
               >
                 <Share2 className="h-4 w-4" />
                 <span>Partager WhatsApp</span>

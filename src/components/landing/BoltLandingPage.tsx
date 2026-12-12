@@ -70,8 +70,6 @@ export function BoltLandingPage({
               aria-hidden="true"
               words={words}
               duration={4400}
-              letterDelay={0.018}
-              wordDelay={0.04}
               paused={!!prompt}
             />
           </h1>

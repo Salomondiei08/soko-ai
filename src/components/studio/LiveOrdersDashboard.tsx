@@ -6,14 +6,8 @@ import { api } from "../../../convex/_generated/api";
 import { Id } from "../../../convex/_generated/dataModel";
 import { 
   ShoppingBag, 
-  Phone, 
   MapPin, 
-  Clock, 
   CheckCircle2, 
-  Truck, 
-  Package, 
-  AlertCircle,
-  ExternalLink,
   MessageCircle,
   TrendingUp,
   CreditCard,
@@ -92,7 +86,7 @@ export function LiveOrdersDashboard({
   const totalRevenue = orders.reduce((sum, o) => sum + o.totalAmount, 0);
   const paidOrdersCount = orders.filter((o) => o.paymentStatus === "paid").length;
 
-  const handleStatusChange = async (orderId: string, isConvex: boolean, newStatus: any) => {
+  const handleStatusChange = async (orderId: string, isConvex: boolean, newStatus: PlacedOrder["orderStatus"]) => {
     if (isConvex) {
       try {
         await updateOrderStatus({
@@ -109,28 +103,28 @@ export function LiveOrdersDashboard({
     switch (method) {
       case "wave":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1DA1F2]/10 text-[#1DA1F2] border border-[#1DA1F2]/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-[#1DA1F2]/10 text-[#1DA1F2] border border-[#1DA1F2]/20">
             <span className="h-1.5 w-1.5 rounded-full bg-[#1DA1F2]" />
             Wave
           </span>
         );
       case "orange_money":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-500/10 text-orange-400 border border-orange-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-orange-500/10 text-orange-400 border border-orange-500/20">
             <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
             Orange Money
           </span>
         );
       case "cod":
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <Banknote className="h-3 w-3" />
             Paiement à la livraison
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-500/10 text-slate-300">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-500/10 text-slate-300">
             {method}
           </span>
         );
@@ -275,7 +269,7 @@ export function LiveOrdersDashboard({
                       href={`https://wa.me/${order.customerWhatsapp.replace(/[^0-9]/g, "")}?text=Bonjour%20${encodeURIComponent(order.customerName)},%20concernant%20votre%20commande%20${order.orderNumber}...`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-medium transition text-[11px]"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 font-medium transition text-xs"
                     >
                       <MessageCircle className="h-3 w-3" />
                       WhatsApp

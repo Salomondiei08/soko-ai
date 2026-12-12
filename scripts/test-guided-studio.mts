@@ -4,6 +4,14 @@ import { existsSync } from "node:fs";
 import { buildFallbackDiscovery } from "../src/lib/discovery-engine";
 import { generateBespokeStoreWithDeepSeek } from "../src/lib/ai-website-engine";
 
+import { foregroundFor, storeFont } from "../src/components/storefront/section-theme";
+
+assert.equal(storeFont('"Playfair Display", serif'), "var(--font-editorial)");
+assert.equal(storeFont("Outfit, sans-serif"), '"Outfit Variable", var(--font-ui)');
+assert.equal(storeFont("unknown"), "var(--font-ui)");
+assert.equal(foregroundFor("#abc"), "#000000");
+assert.equal(foregroundFor("#57142b"), "#FFFFFF");
+
 delete process.env.DEEPSEEK_API_KEY;
 delete process.env.OPENAI_API_KEY;
 for (const [prompt, city, sector, item] of [

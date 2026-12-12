@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
-import { Geist } from "next/font/google";
-import { cn } from "@/lib/utils";
+import "@fontsource-variable/dm-sans/standard.css";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/playfair-display/wght-italic.css";
 import { ConvexClientProvider } from "@/components/providers/ConvexClientProvider";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "SokoAI | Crée ta boutique en ligne",
@@ -29,7 +29,7 @@ export default function RootLayout({
     <html
       lang="fr"
       suppressHydrationWarning
-      className={cn("h-full antialiased dark", "font-sans", geist.variable)}
+      className="h-full antialiased dark font-sans"
     >
       <body className="min-h-screen overflow-x-hidden bg-black text-white selection:bg-white/20 selection:text-white">
         <ThemeProvider
