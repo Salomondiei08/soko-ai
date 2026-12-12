@@ -66,7 +66,7 @@ export function detectDomainFromPrompt(prompt: string): {
 
   // Mode & Wax & Bazin
   if (
-    p.includes("mode") ||
+    /\bmode\b/.test(p) ||
     p.includes("habit") ||
     p.includes("vetement") ||
     p.includes("vêtement") ||
@@ -95,7 +95,7 @@ export function detectDomainFromPrompt(prompt: string): {
 
   // Beauté & Cosmétiques
   if (
-    p.includes("beaute") ||
+    p.includes("cosméti") || p.includes("cosmeti") || p.includes("beaute") ||
     p.includes("beauté") ||
     p.includes("soin") ||
     p.includes("karite") ||
@@ -181,40 +181,13 @@ const GARBA_PRODUCTS: ProductItem[] = [
 
 // FASHION / WAX PRODUCTS
 const WAX_PRODUCTS: ProductItem[] = [
-  {
-    id: "w1",
-    name: "Robe Sirène Wax Imprimé Royal",
-    price: 35000,
-    originalPrice: 45000,
-    description: "Robe longue cintrée en coton wax hollandais véritable, coupe moderne mettant en valeur la silhouette.",
-    category: "Femmes",
-    image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800&auto=format&fit=crop&q=80",
-    inStock: true,
-    badge: "Bestseller",
-  },
-  {
-    id: "w2",
-    name: "Chemise Wax Col Mao Moderne",
-    price: 25000,
-    originalPrice: 32000,
-    description: "Chemise homme coupe ajustée avec empiècements géométriques wax et finitions soignées.",
-    category: "Hommes",
-    image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&auto=format&fit=crop&q=80",
-    inStock: true,
-    badge: "Nouveau",
-  },
-  {
-    id: "w3",
-    name: "Ensemble Bazin Riche Brodé",
-    price: 55000,
-    originalPrice: 70000,
-    description: "Bazin blanc cassé brodé au fil d'or, éclat soyeux pour grandes cérémonies et célébrations.",
-    category: "Cérémonie",
-    image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&auto=format&fit=crop&q=80",
-    inStock: true,
-    badge: "Prestige",
-  },
-];
+  { name: "Blouse Éclat", description: "Volants plissés, rouge coquelicot", price: 35000, category: "Hauts" },
+  { name: "Robe Aïda", description: "Robe longue en wax noir et sable", price: 48000, category: "Robes" },
+  { name: "Ensemble Sira", description: "Veste et pantalon en lin ivoire", price: 65000, category: "Ensembles" },
+  { name: "Top Nola", description: "Coupe asymétrique en wax ocre", price: 25000, category: "Hauts" },
+].map((product, index) => ({
+  ...product, id: `w${index + 1}`, image: `/templates/piece-${index}.webp`, inStock: true,
+}));
 
 // SHOES & FOOTWEAR PRODUCTS
 const SHOES_PRODUCTS: ProductItem[] = [
@@ -307,21 +280,11 @@ function finalizeDirections(dirs: DesignDirection[], store: StoreThemeConfig): D
         content: `Découvrez l'authenticité et le savoir-faire de ${store.storeName}. Chaque produit est préparé ou sélectionné avec une rigueur absolue.`,
         highlights: ["Qualité supérieure", "Service client réactif sur WhatsApp", "Livraison rapide et soignée"],
       },
-      testimonials: dir.testimonials && dir.testimonials.length > 0 ? dir.testimonials : store.testimonials || [
-        { name: "Awa K.", location: "Abidjan Cocody", comment: "Service impeccable, livraison rapide et produit conforme !", rating: 5 },
-        { name: "Marc D.", location: "Plateau", comment: "Commande passée par WhatsApp en 2 minutes, je recommande à 100%.", rating: 5 },
-      ],
+      testimonials: dir.testimonials || store.testimonials,
       deliveryZones: dir.deliveryZones || store.deliveryZones,
-      stats: dir.stats || store.stats || [
-        { value: "4.9/5", label: "Avis vérifiés" },
-        { value: "30 min", label: "Délai moyen" },
-        { value: "+2 000", label: "Clients comblés" },
-      ],
-      faq: dir.faq || store.faq || [
-        { question: "Comment commander ?", answer: "Sélectionnez vos articles et validez directement via Wave ou WhatsApp." },
-        { question: "Quels sont les délais ?", answer: "Livraison rapide dans toutes les zones desservies sous 24h ou 30 min." },
-      ],
-      marqueeItems: dir.marqueeItems || store.marqueeItems || ["⚡ Livraison Express", "💳 Paiement Wave & Orange Money", "⭐ 100% Qualité Garantie", "📱 Commande WhatsApp 1 Clic"],
+      stats: dir.stats || store.stats,
+      faq: dir.faq || store.faq,
+      marqueeItems: dir.marqueeItems || store.marqueeItems,
       layoutStructure: dir.layoutStructure || (idx === 0 ? {
         heroType: "split_card",
         catalogLayout: "grid",
@@ -360,7 +323,7 @@ export function generateDirectionsForStore(
         backgroundColor: "#FFFBEB", // Crème attiéké
         textColor: "#1C1917",
         fontHeading: "Outfit",
-        fontBody: "Inter",
+        fontBody: "DM Sans",
         heroHeadline: `${store.storeName} — Le Garba Chaud en 20 Minutes`,
         heroSubheadline: "Attiéké fin d'origine Dabou, thon rouge frit croustillant et piments frais. Commandez et payez par Wave ou Orange Money.",
         badgeText: "🔥 Préparé à la minute",
@@ -381,7 +344,7 @@ export function generateDirectionsForStore(
         backgroundColor: "#0F1015",
         textColor: "#F4F4F5",
         fontHeading: "Space Grotesk",
-        fontBody: "Inter",
+        fontBody: "DM Sans",
         heroHeadline: `La Référence du Garba Gourmet à ${store.city || "Abidjan"}`,
         heroSubheadline: "Une expérience street-food revisitée avec les meilleurs poissons grillés et un service de livraison VIP.",
         badgeText: "★ Sélection Premium",
@@ -402,7 +365,7 @@ export function generateDirectionsForStore(
         backgroundColor: "#FAF8F5",
         textColor: "#292524",
         fontHeading: "Playfair Display",
-        fontBody: "Inter",
+        fontBody: "DM Sans",
         heroHeadline: "Comme au village : Le vrai goût de l'Attiéké Poisson",
         heroSubheadline: "Portions copieuses, alloco fondant fait maison, et piment écrasé à la meule comme le faisait nos mères.",
         badgeText: "Authentique fait maison",
@@ -413,71 +376,20 @@ export function generateDirectionsForStore(
       },
     ];
   } else if (sector === "mode") {
-    rawDirs = [
-      {
-        id: "dir-1",
-        name: "Direction #1 (Afro-Chic & Moderne)",
-        tagline: "Vibrant • Couleurs Wax • Urbain",
-        badge: "Tendance 2026",
-        style: "modern",
-        primaryColor: "#E11D48",
-        secondaryColor: "#1E1B4B",
-        accentColor: "#F59E0B",
-        backgroundColor: "#FAFAF9",
-        textColor: "#1C1917",
-        fontHeading: "Outfit",
-        fontBody: "Inter",
-        heroHeadline: `${store.storeName} — La Mode Africaine Contemporaine`,
-        heroSubheadline: "Des coupes fluides et modernes confectionnées dans les plus beaux tissus wax d'Afrique.",
-        badgeText: "Nouvelle Collection",
-        ctaText: "Shopper la collection",
-        previewImage: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=800&auto=format&fit=crop&q=80",
-        description: "Contraste dynamique wax et fond épuré pour mettre en valeur les imprimés textiles vibrants.",
-        products: WAX_PRODUCTS,
-      },
-      {
-        id: "dir-2",
-        name: "Direction #2 (Bazin & Prestige Cérémonie)",
-        tagline: "Luxe • Or & Soie • Haute Couture",
-        badge: "Prestige",
-        style: "luxe",
-        primaryColor: "#D97706",
-        secondaryColor: "#09090B",
-        accentColor: "#FBBF24",
-        backgroundColor: "#0A0A0E",
-        textColor: "#F5F5F4",
-        fontHeading: "Playfair Display",
-        fontBody: "Inter",
-        heroHeadline: "L'art du Bazin brodé pour les grands jours",
-        heroSubheadline: "Tenues d'exception taillées sur mesure pour vos mariages, fêtes et réceptions.",
-        badgeText: "Haute Couture Africaine",
-        ctaText: "Commander sur mesure",
-        previewImage: "https://images.unsplash.com/photo-1617137968427-85924c800a22?w=800&auto=format&fit=crop&q=80",
-        description: "Finition or et fond nuit, idéal pour les créateurs de tenues de cérémonie et de mariage.",
-        products: WAX_PRODUCTS,
-      },
-      {
-        id: "dir-3",
-        name: "Direction #3 (Minimalist Studio)",
-        tagline: "Épuré • Neutre • Focus Pièce",
-        badge: "Minimaliste",
-        style: "minimalist",
-        primaryColor: "#18181B",
-        secondaryColor: "#71717A",
-        accentColor: "#3F3F46",
-        backgroundColor: "#FFFFFF",
-        textColor: "#18181B",
-        fontHeading: "Inter",
-        fontBody: "Inter",
-        heroHeadline: "L'essentiel du vestiaire africain minimaliste",
-        heroSubheadline: "Des lignes pures, des matières nobles et un confort pensé pour tous les jours.",
-        badgeText: "Capsule intemporelle",
-        ctaText: "Découvrir la capsule",
-        previewImage: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=800&auto=format&fit=crop&q=80",
-        description: "Inspiré des plus grandes boutiques de mode internationales avec une mise en avant sans distraction.",
-        products: WAX_PRODUCTS,
-      },
-    ];
+    const styles = [
+      { name: "Campagne", photo: "/templates/naya.webp", background: "#FAFAF9", ink: "#21171a", primary: "#471527", heroType: "full_banner" },
+      { name: "Galerie de nuit", photo: "/templates/piece-1.webp", background: "#171514", ink: "#ffffff", primary: "#8e3d31", heroType: "editorial_fashion" },
+      { name: "Studio", photo: "/templates/piece-2.webp", background: "#ffffff", ink: "#21171a", primary: "#26211e", heroType: "minimal_type" },
+    ] as const;
+    rawDirs = styles.map((style, index) => ({
+      id: "dir-" + (index + 1), name: style.name, tagline: store.tagline, badge: style.name,
+      style: "luxe", primaryColor: style.primary, secondaryColor: style.ink, accentColor: "#e7bca2",
+      backgroundColor: style.background, textColor: style.ink, fontHeading: "Playfair Display", fontBody: "DM Sans",
+      heroHeadline: store.hero.headline, heroSubheadline: store.hero.subheadline,
+      badgeText: store.hero.badgeText, ctaText: store.hero.ctaText, previewImage: style.photo,
+      description: store.description, products: store.products,
+      layoutStructure: { heroType: style.heroType, catalogLayout: "grid", sectionOrder: ["hero", "catalog"] },
+    }));
   } else {
     // DEFAULT / LEATHER / GENERAL
     rawDirs = [
@@ -493,7 +405,7 @@ export function generateDirectionsForStore(
         backgroundColor: "#FAF8F5",
         textColor: "#1C1917",
         fontHeading: "Playfair Display",
-        fontBody: "Inter",
+        fontBody: "DM Sans",
         heroHeadline: `${store.storeName} — Objets d'exception façonnés à la main`,
         heroSubheadline: "Chaque pièce raconte une histoire de savoir-faire et d'exigence, livrée directement chez vous.",
         badgeText: "Artisanat d'exception",
@@ -514,7 +426,7 @@ export function generateDirectionsForStore(
         backgroundColor: "#0D0E12",
         textColor: "#F3F4F6",
         fontHeading: "Outfit",
-        fontBody: "Inter",
+        fontBody: "DM Sans",
         heroHeadline: "Le Futur du Commerce en Ligne Africain",
         heroSubheadline: "Commande rapide en 1 clic par Wave et Orange Money avec traçabilité complète de livraison.",
         badgeText: "Livraison Express",
@@ -535,7 +447,7 @@ export function generateDirectionsForStore(
         backgroundColor: "#FFFBEB",
         textColor: "#451A03",
         fontHeading: "Space Grotesk",
-        fontBody: "Inter",
+        fontBody: "DM Sans",
         heroHeadline: "Le savoir-faire africain à votre portée",
         heroSubheadline: "Soutenez les artisans et producteurs locaux avec des pièces uniques et authentiques.",
         badgeText: "100% Local",
@@ -547,6 +459,24 @@ export function generateDirectionsForStore(
     ];
   }
 
+  if (sector !== "food" && sector !== "mode") {
+    rawDirs = rawDirs.map((dir, index) => ({
+      ...dir,
+      name: ["Clair et naturel", "Contraste sombre", "Édition artisanale"][index],
+      tagline: store.tagline,
+      heroHeadline: store.hero.headline,
+      heroSubheadline: store.hero.subheadline,
+      badgeText: store.hero.badgeText,
+      ctaText: store.hero.ctaText,
+      previewImage: store.hero.backgroundImage || "/hero.jpg",
+      products: store.products,
+      ...(index === 0 ? {
+        primaryColor: store.primaryColor, backgroundColor: store.backgroundColor,
+        secondaryColor: store.secondaryColor, textColor: store.textColor,
+        accentColor: store.accentColor, fontHeading: store.fontHeading, style: store.style,
+      } : {}),
+    }));
+  }
   return finalizeDirections(rawDirs, store);
 }
 
@@ -725,7 +655,7 @@ export function createStoreFromPromptAndAnswers(
       backgroundColor: "#FFFBEB",
       textColor: "#1C1917",
       fontHeading: "Outfit",
-      fontBody: "Inter",
+      fontBody: "DM Sans",
       style: "warm",
       hero: {
         headline: `${storeName}, le vrai garba d'Abidjan`,
@@ -766,7 +696,7 @@ export function createStoreFromPromptAndAnswers(
 
   // MODE / VÊTEMENTS / WAX / BAZIN
   if (sector === "mode") {
-    const storeName = answers?.name?.trim() || "Maison Wax & Élégance";
+    const storeName = answers?.name?.trim() || "Naya Studio";
     const slug = storeName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
     const baseStore: StoreThemeConfig = {
@@ -779,20 +709,20 @@ export function createStoreFromPromptAndAnswers(
       city: "Abidjan",
       currency: "FCFA",
       currencySymbol: "FCFA",
-      primaryColor: "#E11D48",
+      primaryColor: "#471527",
       secondaryColor: "#1E1B4B",
       accentColor: "#F59E0B",
       backgroundColor: "#FAF9F6",
       textColor: "#1C1917",
-      fontHeading: "Outfit",
-      fontBody: "Inter",
-      style: "modern",
+      fontHeading: "Playfair Display",
+      fontBody: "DM Sans",
+      style: "luxe",
       hero: {
-        headline: `${storeName} — L'Élégance Africaine Sublimée`,
-        subheadline: "Des coupes fluides et modernes confectionnées dans les plus beaux tissus wax d'Afrique. Commandez et payez par Wave ou Orange Money.",
-        badgeText: "✨ Nouvelle Collection 2026",
-        ctaText: "Shopper la collection",
-        backgroundImage: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=1600&auto=format&fit=crop&q=80",
+        headline: "Collection Éclat",
+        subheadline: "Wax graphique, lin ivoire et silhouettes sculptées.",
+        badgeText: "Nouvelle collection",
+        ctaText: "Découvrir les pièces",
+        backgroundImage: "/templates/naya.webp",
       },
       merchantWhatsapp: "2250700000000",
       merchantPhone: "+225 07 00 00 00 00",
@@ -802,18 +732,10 @@ export function createStoreFromPromptAndAnswers(
         { id: "plateau", name: "Plateau / Marcory / Zone 4", fee: 2000, estimatedTime: "24h" },
         { id: "yopougon", name: "Yopougon / Songon", fee: 2500, estimatedTime: "24h-48h" },
       ],
-      categories: [
-        { id: "femmes", name: "Robes & Femmes", icon: "👗" },
-        { id: "hommes", name: "Chemises & Hommes", icon: "👔" },
-        { id: "ceremonie", name: "Bazin & Cérémonie", icon: "✨" },
-      ],
+      categories: ["Hauts", "Robes", "Ensembles"].map(name => ({ id: name, name })),
       products: WAX_PRODUCTS,
-      trustBadges: [
-        { icon: "✨", title: "Wax & Bazin 100% Qualité", description: "Tissus sélectionnés et coutures renforcées" },
-        { icon: "🚚", title: "Livraison Express", description: "Livraison sous 24h partout à Abidjan" },
-        { icon: "💳", title: "Paiement Mobile", description: "Wave, Orange Money ou à la livraison" },
-        { icon: "💬", title: "Service WhatsApp Direct", description: "Conseils taille et commande rapide" },
-      ],
+      trustBadges: [],
+      layoutStructure: { heroType: "full_banner", catalogLayout: "grid", sectionOrder: ["hero", "catalog"] },
     };
 
     const directions = generateDirectionsForStore(baseStore, prompt);
@@ -849,14 +771,14 @@ export function createStoreFromPromptAndAnswers(
       backgroundColor: "#FAF9F6",
       textColor: "#0F172A",
       fontHeading: "Outfit",
-      fontBody: "Inter",
+      fontBody: "DM Sans",
       style: "modern",
       hero: {
         headline: `${storeName} — Chaussures d'Exception`,
         subheadline: "Mocassins italiens, sneakers wax et sandales cuir tanné main. Confort absolu, paiement Wave & Orange Money.",
         badgeText: "👟 Collection Chaussures 2026",
         ctaText: "Découvrir les modèles",
-        backgroundImage: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=1600&auto=format&fit=crop&q=80",
+        backgroundImage: "/templates/sneaker_dakar.jpg",
       },
       merchantWhatsapp: "2250700000000",
       merchantPhone: "+225 07 00 00 00 00",
@@ -905,14 +827,14 @@ export function createStoreFromPromptAndAnswers(
     backgroundColor: "#FAF8F5",
     textColor: "#1C1917",
     fontHeading: "Playfair Display",
-    fontBody: "Inter",
+    fontBody: "DM Sans",
     style: "luxe",
     hero: {
       headline: `${storeName} — Objets d'exception façonnés à la main`,
       subheadline: "Chaque pièce raconte une histoire de savoir-faire et d'exigence, livrée directement chez vous.",
       badgeText: "Artisanat d'exception",
       ctaText: "Parcourir la collection",
-      backgroundImage: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=1600&auto=format&fit=crop&q=80",
+      backgroundImage: "/templates/leather_baobab.jpg",
     },
     merchantWhatsapp: "2250700000000",
     merchantPhone: "+225 07 00 00 00 00",
@@ -936,6 +858,35 @@ export function createStoreFromPromptAndAnswers(
     ],
   };
 
+  if (sector !== "luxe") {
+    const beauty = sector === "beaute";
+    const tech = sector === "tech";
+    const catalog: [string, string, number][] = beauty ? [
+      ["Beurre de karité", "cream_clean", 12000], ["Huile de baobab", "oil_clean", 14500],
+      ["Sérum visage", "serum_clean", 18000], ["Savon doux", "soap_clean", 4500],
+    ] : tech ? [
+      ["Smartphone", "iphone_clean", 280000], ["Casque audio", "headphone_clean", 45000],
+      ["Ordinateur portable", "laptop_clean", 450000], ["Appareil photo", "camera_clean", 320000],
+    ] : [];
+    const name = answers?.name?.trim() || (beauty ? "Maison Karité" : tech ? "Espace Tech" : "Ma boutique");
+    const category = beauty ? "Soins" : tech ? "High-tech" : "Catalogue";
+    const description = beauty ? "Des soins au karité et au baobab pour le visage et le corps." :
+      tech ? "Téléphones, ordinateurs et accessoires pour le quotidien." : answers?.products || prompt;
+    Object.assign(baseStore, {
+      sector, storeName: name, slug: name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-"),
+      description, tagline: category, style: "minimalist", primaryColor: beauty ? "#775031" : "#164de0",
+      secondaryColor: beauty ? "#37261c" : "#10284c", backgroundColor: beauty ? "#faf6ef" : "#f6f9ff",
+      fontHeading: beauty ? "Playfair Display" : "DM Sans",
+      hero: { headline: name, subheadline: description, badgeText: category, ctaText: "Voir les produits",
+        backgroundImage: beauty ? "/templates/skincare_aya.jpg" : tech ? "/templates/hero_tech.jpg" : "/hero.jpg" },
+      categories: [{ id: "catalogue", name: category }],
+      products: catalog.map(([product, photo, price], i) => ({
+        id: sector + i, name: product, price, category, description: product,
+        image: "/templates/prod_" + photo + ".jpg", inStock: true,
+      })),
+      trustBadges: [],
+    } satisfies Partial<StoreThemeConfig>);
+  }
   const directions = generateDirectionsForStore(baseStore, prompt);
   return { store: baseStore, directions };
 }

@@ -2,12 +2,13 @@
 
 import React, { use, useState } from "react";
 import { useQuery, useMutation } from "convex/react";
+import type { Doc } from "../../../../convex/_generated/dataModel";
 import { api } from "../../../../convex/_generated/api";
 import { StorefrontView } from "@/components/storefront/StorefrontView";
 import { buildReactShell } from "@/lib/react-shell";
 import type { ReactProjectFile } from "@/lib/react-project-engine";
 import { StoreThemeConfig, DeliveryZone, OrderLineItem } from "@/types/store";
-import { Loader2, AlertCircle, ShoppingBag, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Loader2, AlertCircle, ArrowLeft, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 
 interface PageProps {
@@ -26,7 +27,7 @@ export default function StoreSlugPage({ params }: PageProps) {
   const storeRecord = useQuery(api.stores.getBySlug, { slug });
   const productsRecord = useQuery(
     api.products.listByStore,
-    storeRecord?._id ? { storeId: storeRecord._id } : "skip"
+    storeRecord?._id ? { storeId: storeRecord._id } : "skip",
   );
   const createOrderMutation = useMutation(api.orders.createOrder);
 
@@ -34,7 +35,7 @@ export default function StoreSlugPage({ params }: PageProps) {
   if (storeRecord === undefined) {
     return (
       <div className="min-h-screen bg-[#08080A] flex flex-col items-center justify-center text-white px-4">
-        <Loader2 className="h-10 w-10 text-purple-500 animate-spin mb-4" />
+        <Loader2 className="h-10 w-10 text-blue-500 animate-spin mb-4" />
         <p className="text-slate-400 text-sm">Chargement de la boutique...</p>
       </div>
     );
@@ -49,11 +50,12 @@ export default function StoreSlugPage({ params }: PageProps) {
         </div>
         <h1 className="text-2xl font-bold mb-2">Boutique introuvable</h1>
         <p className="text-slate-400 max-w-md text-sm mb-6">
-          La boutique &quot;{slug}&quot; n&apos;a pas encore été publiée sur le réseau SokoAI ou son adresse est incorrecte.
+          La boutique &quot;{slug}&quot; n&apos;a pas encore été publiée sur le
+          réseau SokoAI ou son adresse est incorrecte.
         </p>
         <Link
           href="/"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium text-sm transition"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm transition"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Créer ma propre boutique SokoAI</span>
@@ -63,30 +65,22 @@ export default function StoreSlugPage({ params }: PageProps) {
   }
 
   // Mode Code React : la boutique est un vrai projet React généré par IA
+  let documentHtml = storeRecord.html;
   if (storeRecord.reactFiles) {
     try {
-      const files: ReactProjectFile[] = JSON.parse(storeRecord.reactFiles) as ReactProjectFile[];
-      return (
-        <iframe
-          title={storeRecord.name}
-          srcDoc={buildReactShell(files)}
-          sandbox="allow-scripts allow-popups allow-forms"
-          className="w-screen h-screen border-0"
-        />
-      );
+      const files: ReactProjectFile[] = JSON.parse(storeRecord.reactFiles);
+      documentHtml = buildReactShell(files);
     } catch {
-      // JSON invalide → fallback sur les autres modes
+      // Fall back to the saved HTML or the structured store.
     }
   }
-
-  // Mode Code : la boutique est un site 100% généré par IA → affichage plein écran
-  if (storeRecord.html) {
+  if (documentHtml) {
     return (
       <iframe
         title={storeRecord.name}
-        srcDoc={storeRecord.html}
+        srcDoc={documentHtml}
         sandbox="allow-scripts allow-popups allow-forms"
-        className="w-screen h-screen border-0"
+        className="w-full h-dvh border-0"
       />
     );
   }
@@ -131,44 +125,30 @@ export default function StoreSlugPage({ params }: PageProps) {
     total: number;
     items: OrderLineItem[];
   }) => {
-    try {
-      const res = await createOrderMutation({
-        storeId: storeRecord._id,
-        customerName: orderData.customerName,
-        customerPhone: orderData.customerPhone,
-        deliveryCommune: orderData.zone.name,
-        deliveryLandmark: orderData.landmark,
-        paymentMethod: orderData.paymentMethod,
-        items: orderData.items.length > 0
-          ? orderData.items
-          : parsedStore.products.slice(0, 1).map((p) => ({
-              productId: p.id,
-              productName: p.name,
-              quantity: 1,
-              unitPrice: p.price,
-            })),
-      });
+    const res = await createOrderMutation({
+      storeId: storeRecord._id,
+      customerName: orderData.customerName,
+      customerPhone: orderData.customerPhone,
+      deliveryCommune: orderData.zone.name,
+      deliveryLandmark: orderData.landmark,
+      paymentMethod: orderData.paymentMethod,
+      items: orderData.items,
+    });
 
-      setOrderConfirmation({
-        orderNumber: res.orderNumber,
-        customerName: orderData.customerName,
-        total: res.totalAmount,
-        paymentMethod: orderData.paymentMethod,
-      });
-    } catch (err) {
-      console.error("Erreur enregistrement commande Convex:", err);
-    }
+    setOrderConfirmation({
+      orderNumber: res.orderNumber,
+      customerName: orderData.customerName,
+      total: res.totalAmount,
+      paymentMethod: orderData.paymentMethod,
+    });
   };
 
   return (
     <div>
-      {/* Banner SokoAI Verified */}
-      <div className="bg-[#0e0f14] border-b border-white/5 py-1.5 px-4 text-center text-xs text-slate-400 flex items-center justify-center gap-2">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        <span>Boutique certifiée SokoAI — Paiements Wave & Orange Money sécurisés</span>
-      </div>
-
-      <StorefrontView store={parsedStore} onOrderCompleted={handleOrderCompleted} />
+      <StorefrontView
+        store={parsedStore}
+        onOrderCompleted={handleOrderCompleted}
+      />
 
       {/* Confirmation Modal if placed order */}
       {orderConfirmation && (
@@ -177,16 +157,23 @@ export default function StoreSlugPage({ params }: PageProps) {
             <div className="h-14 w-14 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="h-8 w-8" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-1">Commande confirmée !</h3>
+            <h3 className="text-xl font-bold text-white mb-1">
+              Commande confirmée !
+            </h3>
             <p className="text-xs font-mono text-emerald-400 mb-4">
               Référence : {orderConfirmation.orderNumber}
             </p>
             <p className="text-sm text-slate-300 mb-6">
-              Merci <span className="font-semibold text-white">{orderConfirmation.customerName}</span> ! Votre commande d&apos;un montant de{" "}
+              Merci{" "}
               <span className="font-semibold text-white">
-                {orderConfirmation.total.toLocaleString("fr-FR")} {parsedStore.currencySymbol}
+                {orderConfirmation.customerName}
               </span>{" "}
-              a été transmise au vendeur sur WhatsApp.
+              ! Votre commande d&apos;un montant de{" "}
+              <span className="font-semibold text-white">
+                {orderConfirmation.total.toLocaleString("fr-FR")}{" "}
+                {parsedStore.currencySymbol}
+              </span>{" "}
+              a été enregistrée. Le paiement reste à régler avec la boutique.
             </p>
             <button
               onClick={() => setOrderConfirmation(null)}
@@ -201,13 +188,13 @@ export default function StoreSlugPage({ params }: PageProps) {
   );
 }
 
-function buildStoreFromRecord(record: any): StoreThemeConfig {
+function buildStoreFromRecord(record: Doc<"stores">): StoreThemeConfig {
   return {
     storeName: record.name,
     slug: record.slug,
     tagline: record.tagline || "",
     description: record.description || "",
-    sector: record.sector || "general",
+    sector: (record.sector || "general") as StoreThemeConfig["sector"],
     country: record.country || "CI",
     city: record.city || "Abidjan",
     currency: record.currency || "FCFA",
@@ -218,7 +205,7 @@ function buildStoreFromRecord(record: any): StoreThemeConfig {
     backgroundColor: record.themeConfig?.backgroundColor || "#FFFFFF",
     textColor: record.themeConfig?.textColor || "#18181B",
     fontHeading: record.themeConfig?.fontHeading || "Outfit",
-    fontBody: record.themeConfig?.fontBody || "Inter",
+    fontBody: record.themeConfig?.fontBody || "DM Sans",
     style: record.themeConfig?.style || "modern",
     hero: record.hero || {
       headline: record.name,
@@ -228,7 +215,7 @@ function buildStoreFromRecord(record: any): StoreThemeConfig {
     },
     merchantWhatsapp: record.whatsappNumber || "+2250700000000",
     merchantPhone: record.phone || "+2250700000000",
-    paymentMethods: record.paymentMethods || ["wave", "orange_money", "cod"],
+    paymentMethods: record.paymentMethods as StoreThemeConfig["paymentMethods"],
     deliveryZones: record.deliveryZones || [],
     categories: record.categories || [],
     products: [],

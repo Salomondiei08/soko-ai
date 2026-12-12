@@ -14,7 +14,7 @@ export interface SectionTheme {
 
 export function getSectionTheme(store: StoreThemeConfig): SectionTheme {
   const isDark =
-    store.style === "modern" ||
+    (!store.backgroundColor && store.style === "modern") ||
     Boolean(
       store.backgroundColor &&
         (store.backgroundColor.startsWith("#0") || store.backgroundColor.startsWith("#1"))
@@ -26,7 +26,7 @@ export function getSectionTheme(store: StoreThemeConfig): SectionTheme {
     isDark,
     isWarm,
     isArtisanat,
-    headingFont: store.fontHeading ? `"${store.fontHeading}", sans-serif` : undefined,
+    headingFont: store.fontHeading === "Playfair Display" ? 'Georgia, serif' : "var(--font-heading)",
     surface: isDark ? "#12141C" : isWarm ? "#FFFDF5" : "#FFFFFF",
     border: isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)",
     muted: isDark ? "#9CA3AF" : "#6B7280",

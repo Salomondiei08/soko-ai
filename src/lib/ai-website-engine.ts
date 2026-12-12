@@ -3,7 +3,6 @@ import {
   DesignDirection, 
   ClarificationQuestion, 
   ProductItem, 
-  DeliveryZone 
 } from "@/types/store";
 import { detectDomainFromPrompt, createStoreFromPromptAndAnswers } from "./design-directions";
 import {
@@ -224,9 +223,18 @@ function applyBriefOverrides(store: StoreThemeConfig, brief?: StoreBrief): Store
   if (!brief) return store;
   const name = getBriefAnswer(brief, "name");
   const whatsapp = whatsappFromAnswer(getBriefAnswer(brief, "whatsapp"));
+  const city = getBriefAnswer(brief, "city");
+  const countries: Record<string, string> = { Dakar: "Sénégal", Lomé: "Togo", Cotonou: "Bénin", Abidjan: "Côte d’Ivoire" };
+  const relocated = city && city !== "Tout le pays" && city !== store.city;
   const payments = paymentsFromAnswer(getBriefAnswer(brief, "payment"));
   return {
     ...store,
+    ...(relocated ? {
+      city, country: countries[city] || "",
+      description: store.description.replaceAll(store.city, city),
+      deliveryZones: [{ id: "local", name: city, fee: store.deliveryZones[0]?.fee ?? 0, estimatedTime: "À confirmer" }],
+      trustBadges: store.trustBadges.filter(b => !b.description.includes(store.city)),
+    } : {}),
     storeName: name || store.storeName,
     slug: slugify(name || store.storeName || "boutique"),
     merchantWhatsapp: whatsapp || store.merchantWhatsapp,
@@ -442,7 +450,8 @@ function buildBespokeFallbackResult(
       [prompt, answers?.products].filter(Boolean).join(" "),
       answers
     );
-    return { store: applyBriefOverrides(store, brief), directions, questions: [] };
+    const local = applyBriefOverrides(store, brief);
+    return { store: local, directions: directions.map(dir => ({ ...dir, deliveryZones: local.deliveryZones })), questions: [] };
   }
 
   const storeName = answers?.name || (prompt.includes("garba") ? "Garba Royale Abidjan" : "Le Maquis d'Abidjan");

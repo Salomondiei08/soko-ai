@@ -3,26 +3,10 @@
 import React, { useState } from "react";
 import { StoreThemeConfig, ProductItem, CartItem, DeliveryZone, StoreSection, OrderLineItem } from "@/types/store";
 import { SectionRenderer } from "./SectionRenderer";
-import { 
-  ShoppingBag, 
-  Search, 
-  MessageCircle, 
-  Plus, 
-  Minus, 
-  Trash2, 
-  ArrowRight, 
-  Check, 
-  ShieldCheck, 
-  Truck, 
-  Smartphone, 
-  Star,
-  MapPin,
-  Clock,
-  Sparkles,
-  PhoneCall,
-  Flame,
-  Award
-} from "lucide-react";
+import { ShoppingBag, MessageCircle, Plus, Minus, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { getSectionTheme } from "./section-theme";
+import { paymentLabels } from "@/lib/payment-labels";
 import { AfricanCheckoutModal } from "../checkout/AfricanCheckoutModal";
 
 interface StorefrontViewProps {
@@ -35,7 +19,7 @@ interface StorefrontViewProps {
     paymentMethod: string;
     total: number;
     items: OrderLineItem[];
-  }) => void;
+  }) => void | Promise<void>;
 }
 
 export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps) {
@@ -45,15 +29,14 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [addedNoticeId, setAddedNoticeId] = useState<string | null>(null);
 
-  // Style detection
-  const isDark = store.style === "modern" || (store.backgroundColor && (store.backgroundColor.startsWith("#0") || store.backgroundColor.startsWith("#1")));
-  const isWarm = store.style === "warm";
-  const isArtisanat = store.style === "artisanat";
+  const { isDark, isWarm } = getSectionTheme(store);
+  const payments = store.paymentMethods.map(method => paymentLabels[method]).join(" · ");
 
   // Filter products by category
+  const category = store.categories?.find(item => item.id === selectedCategory);
   const filteredProducts = selectedCategory === "all"
     ? store.products
-    : store.products.filter((p) => p.category === selectedCategory || p.category.toLowerCase().includes(selectedCategory.toLowerCase()));
+    : store.products.filter((p) => p.category === category?.name || p.category === selectedCategory || p.category.toLowerCase().includes(selectedCategory.toLowerCase()));
 
   const cartTotalItems = cart.reduce((acc, item) => acc + item.quantity, 0);
   const cartSubtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
@@ -98,9 +81,6 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
     window.open(`https://wa.me/${(store.merchantWhatsapp || "2250700000000").replace(/[^0-9]/g, "")}?text=${text}`, "_blank");
   };
 
-  // Font family styles
-  const headingFont = store.fontHeading ? `font-${store.fontHeading.toLowerCase().replace(/\s+/g, "-")}` : "font-sans";
-
   return (
     <div
       style={{
@@ -116,7 +96,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
       >
         <Sparkles className="h-3.5 w-3.5" />
         <span>
-          Livraison express à {store.city || "Abidjan"} • Paiements Wave, Orange Money & Cash acceptés !
+          Livraison à {store.city} · {payments}
         </span>
       </div>
 
@@ -128,9 +108,9 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
         }}
         className="sticky top-0 z-30 border-b backdrop-blur-md shadow-xs transition-colors"
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-2">
           {/* Logo & Store Name */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 min-w-0 [overflow-wrap:anywhere]">
             <div 
               style={{ backgroundColor: store.primaryColor }}
               className="h-10 w-10 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-md shrink-0"
@@ -145,7 +125,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
                 {store.storeName}
               </h1>
               <p className="text-[11px] opacity-70 font-medium mt-0.5">
-                {store.city || "Abidjan"}, {store.country || "Côte d'Ivoire"}
+                {[store.city, store.country].filter(Boolean).join(", ")}
               </p>
             </div>
           </div>
@@ -170,7 +150,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
                 backgroundColor: isDark ? "#1F222E" : "#1C1917",
                 color: "#FFFFFF",
               }}
-              className="relative flex items-center gap-2 px-4 py-2 rounded-xl hover:opacity-90 transition active:scale-95 text-xs font-semibold shadow-sm cursor-pointer"
+              className="relative flex min-h-11 items-center gap-2 px-3 py-2 rounded-xl hover:opacity-90 transition active:scale-95 text-xs font-semibold shadow-sm cursor-pointer"
             >
               <ShoppingBag className="h-4 w-4" />
               <span>Panier</span>
@@ -187,27 +167,21 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
         </div>
       </header>
 
-      {/* GOOGLE FONTS INJECTION */}
-      <link 
-        rel="stylesheet" 
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@400;500;600;700&display=swap" 
-      />
-
       {/* ── MOTEUR DE COMPOSITION DYNAMIQUE (ARCHITECTURE LOVABLE / BOLT) ── */}
       {(() => {
         const defaultSections: StoreSection[] = [
-          { type: "Marquee" },
+          ...(store.marqueeItems?.length ? [{ type: "Marquee" as const }] : []),
           { type: "HeroSection" },
-          { type: "TrustBadges" },
+          ...(store.trustBadges?.length ? [{ type: "TrustBadges" as const }] : []),
           ...(store.layoutStructure?.featuredPromo ? [{ type: "FeaturedPromo" as const }] : []),
-          { type: "StatsBand" },
+          ...(store.stats?.length ? [{ type: "StatsBand" as const }] : []),
           { type: "ProductGrid" },
-          ...(store.storytelling ? [{ type: "Storytelling" as const }] : [{ type: "BentoShowcase" as const }]),
-          { type: "Lookbook" },
+          ...(store.storytelling ? [{ type: "Storytelling" as const }] : []),
+
           ...(store.testimonials && store.testimonials.length > 0 ? [{ type: "Testimonials" as const }] : []),
-          { type: "FAQ" },
+          ...(store.faq?.length ? [{ type: "FAQ" as const }] : []),
           { type: "DeliveryZones" },
-          { type: "CtaBanner" },
+
         ];
         const activeSections = store.sections && store.sections.length > 0 ? store.sections : defaultSections;
 
@@ -243,11 +217,11 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
           <div>
             <h4 className="text-white font-bold text-sm mb-2">Moyens de paiement</h4>
             <p className="opacity-80">
-              Wave • Orange Money • MTN MoMo • Paiement à la livraison
+              {payments}
             </p>
             <h4 className="text-white font-bold text-sm mt-4 mb-1">Livraison locale</h4>
             <p className="opacity-80">
-              {store.city || "Abidjan"} : {store.deliveryZones?.map(z => z.name).slice(0, 3).join(", ") || "Cocody, Plateau, Marcory, Yopougon"}...
+              {store.deliveryZones?.map(z => z.name).join(", ") || store.city}
             </p>
           </div>
           <div>
@@ -257,7 +231,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
           </div>
         </div>
         <div className="max-w-6xl mx-auto mt-8 pt-4 border-t border-white/10 text-center opacity-60 text-[11px]">
-          Propulsé par SokoAI • Le Lovable du e-commerce africain
+          Boutique créée avec Soko AI
         </div>
       </footer>
 
@@ -296,7 +270,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
                     key={item.product.id}
                     className="flex items-center gap-3 p-3 rounded-xl border border-black/5 dark:border-white/10 bg-black/2 dark:bg-white/5"
                   >
-                    <img
+                    <Image unoptimized width={56} height={56}
                       src={item.product.image}
                       alt={item.product.name}
                       className="w-14 h-14 rounded-lg object-cover bg-white shrink-0"
@@ -310,21 +284,21 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
                       </p>
                       <div className="flex items-center gap-2 mt-2">
                         <button
-                          onClick={() => updateQuantity(item.product.id, -1)}
-                          className="h-6 w-6 rounded-md border border-black/10 dark:border-white/20 flex items-center justify-center text-xs font-bold"
+                          aria-label="Réduire la quantité" onClick={() => updateQuantity(item.product.id, -1)}
+                          className="h-11 w-11 rounded-md border border-black/10 dark:border-white/20 flex items-center justify-center text-xs font-bold"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
                         <span className="text-xs font-bold">{item.quantity}</span>
                         <button
-                          onClick={() => updateQuantity(item.product.id, 1)}
-                          className="h-6 w-6 rounded-md border border-black/10 dark:border-white/20 flex items-center justify-center text-xs font-bold"
+                          aria-label="Augmenter la quantité" onClick={() => updateQuantity(item.product.id, 1)}
+                          className="h-11 w-11 rounded-md border border-black/10 dark:border-white/20 flex items-center justify-center text-xs font-bold"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
                       </div>
                     </div>
-                    <div className="text-right font-black text-xs">
+                    <div className="hidden sm:block text-right font-bold text-sm">
                       {formatPrice(item.product.price * item.quantity)}
                     </div>
                   </div>
@@ -346,7 +320,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
                   style={{ backgroundColor: store.primaryColor }}
                   className="w-full py-3.5 rounded-xl text-white font-bold text-xs uppercase tracking-wider shadow-lg hover:brightness-110 active:scale-95 transition cursor-pointer"
                 >
-                  Commander (Wave / Orange Money / Cash)
+                  Passer commande
                 </button>
               </div>
             )}
@@ -360,12 +334,11 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
         store={store}
         cart={cart}
         onClose={() => setIsCheckoutOpen(false)}
-        onOrderSuccess={(orderData) => {
+        onOrderSuccess={async (orderData) => {
+          await onOrderCompleted?.(orderData);
           setCart([]);
           setIsCheckoutOpen(false);
-          if (onOrderCompleted) {
-            onOrderCompleted(orderData);
-          }
+
         }}
       />
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { StoreThemeConfig, ProductGridProps, ProductItem } from "@/types/store";
 import { getSectionTheme, mapCatalogLayout } from "../section-theme";
 import { MessageCircle, Plus, Check, ArrowRight } from "lucide-react";
@@ -30,12 +31,8 @@ export function ProductCatalog({
 }: ProductCatalogProps) {
   const t = getSectionTheme(store);
   const layout = props.layout ?? mapCatalogLayout(store);
-  const title = props.title || "Notre Catalogue";
-  const subtitle =
-    props.subtitle ||
-    (store.paymentMethods?.includes("cod")
-      ? "Commandez en ligne avec Wave, Orange Money ou paiement à la livraison"
-      : "Commandez en ligne, livraison rapide");
+  const title = props.title || "Notre sélection";
+  const subtitle = props.subtitle || `Livraison à ${store.city}`;
 
   const AddButton = ({ product, full = false }: { product: ProductItem; full?: boolean }) => {
     const isJustAdded = addedNoticeId === product.id;
@@ -43,7 +40,7 @@ export function ProductCatalog({
       <button
         onClick={() => addToCart(product)}
         style={{ backgroundColor: isJustAdded ? "#10B981" : store.primaryColor, color: "#FFFFFF" }}
-        className={`${full ? "flex-1" : ""} py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:brightness-110 active:scale-[0.98] transition cursor-pointer`}
+        className={`${full ? "flex-1" : ""} min-h-11 py-2.5 px-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-1.5 shadow-sm hover:brightness-110 active:scale-[0.98] transition cursor-pointer`}
       >
         {isJustAdded ? (
           <><Check className="h-3.5 w-3.5 stroke-[3]" /><span>Ajouté !</span></>
@@ -58,7 +55,7 @@ export function ProductCatalog({
     <button
       onClick={() => openWhatsAppDirect(product)}
       title="Commander directement sur WhatsApp"
-      className={`${full ? "flex-1" : "col-span-1"} flex items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 border border-emerald-500/25 hover:bg-emerald-500/25 transition active:scale-95 cursor-pointer py-2.5`}
+      className={`${full ? "flex-1" : "col-span-1"} min-w-11 min-h-11 flex items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600 border border-emerald-500/25 hover:bg-emerald-500/25 transition active:scale-95 cursor-pointer py-2.5`}
     >
       <MessageCircle className="h-4 w-4" />
     </button>
@@ -131,7 +128,7 @@ export function ProductCatalog({
           </div>
           <div className="p-6 sm:p-10 flex flex-col justify-center space-y-4">
             <span style={{ color: store.primaryColor }} className="text-[11px] font-bold uppercase tracking-[0.3em]">Pièce maîtresse</span>
-            <h4 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl sm:text-3xl font-black tracking-tight">{feature.name}</h4>
+            <h4 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl sm:text-4xl font-medium tracking-tight">{feature.name}</h4>
             <p style={{ color: t.muted }} className="text-sm leading-relaxed">{feature.description}</p>
             <Price product={feature} />
             <div className="pt-2 flex flex-wrap gap-3">
@@ -163,7 +160,7 @@ export function ProductCatalog({
   };
 
   const renderMasonry = () => (
-    <div className="columns-2 lg:columns-3 gap-5 [column-fill:_balance]">
+    <div className="columns-1 sm:columns-2 xl:columns-3 gap-5 [column-fill:_balance]">
       {filteredProducts.map((product, i) => (
         <div
           key={product.id}
@@ -205,7 +202,7 @@ export function ProductCatalog({
           <button
             onClick={() => addToCart(product)}
             style={{ backgroundColor: store.primaryColor, color: "#FFFFFF" }}
-            className="sm:hidden h-10 w-10 rounded-xl flex items-center justify-center shrink-0"
+            className="sm:hidden h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
           >
             <Plus className="h-4 w-4 stroke-[3]" />
           </button>
@@ -223,21 +220,21 @@ export function ProductCatalog({
   const renderLayout = layouts[layout] ?? renderGrid;
 
   return (
-    <main id="catalog" className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 w-full">
+    <main id="catalog" className="scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 w-full">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b pb-4" style={{ borderColor: t.border }}>
         <div>
-          <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl sm:text-3xl font-black tracking-tight">{title}</h3>
+          <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl sm:text-4xl font-medium tracking-tight">{title}</h3>
           <p style={{ color: t.muted }} className="text-xs sm:text-sm mt-1">{subtitle}</p>
         </div>
-        <span className="text-xs font-mono text-slate-400">{filteredProducts.length} article(s) disponible(s)</span>
+        <span style={{ color: t.muted }} className="text-sm">{filteredProducts.length} {filteredProducts.length > 1 ? "articles" : "article"}</span>
       </div>
 
-      {store.categories && store.categories.length > 0 && (
+      {store.categories && store.categories.length > 1 && (
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           <button
             onClick={() => setSelectedCategory("all")}
             style={selectedCategory === "all" ? { backgroundColor: store.primaryColor, color: "#FFFFFF" } : { backgroundColor: t.isDark ? "#171A24" : "#FFFFFF", borderColor: t.border, color: t.isDark ? "#D1D5DB" : "#4B5563" }}
-            className="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition border cursor-pointer shadow-xs"
+            className="min-h-11 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition border cursor-pointer shadow-xs"
           >
             Tous les articles
           </button>
@@ -246,7 +243,7 @@ export function ProductCatalog({
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
               style={selectedCategory === cat.id ? { backgroundColor: store.primaryColor, color: "#FFFFFF" } : { backgroundColor: t.isDark ? "#171A24" : "#FFFFFF", borderColor: t.border, color: t.isDark ? "#D1D5DB" : "#4B5563" }}
-              className="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition border cursor-pointer shadow-xs"
+              className="min-h-11 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition border cursor-pointer shadow-xs"
             >
               {cat.icon && <span className="mr-1.5">{cat.icon}</span>}
               {cat.name}
@@ -255,7 +252,25 @@ export function ProductCatalog({
         </div>
       )}
 
-      {renderLayout()}
+      {store.sector === "mode" && layout === "grid" ? (
+        <div className="@container">
+          <div className="grid grid-cols-2 @3xl:grid-cols-4 gap-x-3 gap-y-8">
+            {filteredProducts.map(product => (
+              <article key={product.id} className="min-w-0">
+                <div className="relative aspect-[4/5] overflow-hidden bg-stone-200">
+                  <Image unoptimized fill className="object-cover" src={product.image} alt={product.description || product.name}/>
+                  <button disabled={!product.inStock} aria-label={`Ajouter ${product.name} au panier`} onClick={() => addToCart(product)}
+                    className="absolute bottom-2 right-2 grid size-11 place-items-center rounded-full bg-white text-stone-950 disabled:opacity-50">
+                    {addedNoticeId === product.id ? <Check size={19}/> : <Plus size={19}/>}
+                  </button>
+                </div>
+                <h4 className="mt-3 text-base font-semibold">{product.name}</h4>
+                <p className="text-sm tabular-nums">{product.inStock ? formatPrice(product.price) : "Épuisé"}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : renderLayout()}
 
       <div className="pt-2 flex justify-center">
         <a

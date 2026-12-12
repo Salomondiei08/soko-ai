@@ -1,28 +1,26 @@
 "use client";
 
 import React, { Suspense, useEffect, useRef, useState } from "react";
+import { InteractiveQuestionFlow } from "@/components/studio/InteractiveQuestionFlow";
+import { Setup, PaneToggle } from "@/components/studio/Setup";
+import type { StoreBrief, DiscoveryQuestion } from "@/lib/store-brief";
 import { useMutation } from "convex/react";
 import { useSearchParams } from "next/navigation";
 import { api } from "../../../convex/_generated/api";
 import Link from "next/link";
 import {
-  Sparkles,
   Loader2,
   ExternalLink,
   Globe,
   Check,
   Smartphone,
   Monitor,
-  ArrowLeft,
   Send,
-  Layers,
   FileCode2,
   X,
-  Cpu,
   Maximize2,
   Minimize2,
   Target,
-  MousePointer,
   History,
   Plus,
   MessageSquare,
@@ -40,17 +38,9 @@ import {
   getActiveConversationId,
   setActiveConversationId,
   type StudioConversation,
-  type DiscoveryQuestion,
   type DiscoveryResult,
 } from "@/lib/studio-storage";
 import { ConversationHistoryModal } from "@/components/studio/ConversationHistoryModal";
-import {
-  ApprovalCard,
-  type ApprovalCardQuestion,
-  type ApprovalCardAnswers,
-  type ApprovalCardMessages,
-} from "@/components/agents/approval-card";
-import { AgentActivity } from "@/components/agents/agent-activity";
 import { AgentGenerationProgress } from "@/components/studio/AgentGenerationProgress";
 import {
   SectionSelectorToolbar,
@@ -84,29 +74,6 @@ interface ChatMessage {
   text: string;
 }
 
-const TIMELINE_STEPS = [
-  "Analyse de votre activité et de vos besoins",
-  "Recherche de marché locale & étalonnage des prix FCFA",
-  "Conception de l'architecture & identité visuelle sur-mesure",
-  "Mise en rayon du catalogue & fiches produits détaillées",
-  "Configuration commande WhatsApp & Paiement mobile Wave/OM",
-  "Finalisation et compilation de votre boutique en direct",
-];
-
-const frenchApprovalLabels: Partial<ApprovalCardMessages> = {
-  title: "Cahier des charges sur-mesure",
-  submit: "Valider & Générer ma boutique sur-mesure",
-  nextQuestion: "Question suivante",
-  previousQuestion: "Question précédente",
-  customPlaceholder: "Préciser une autre réponse...",
-  questionProgress: "Question {current} sur {total}",
-  stepCount: "{current}/{total}",
-  inputRequired: "Réponse requise",
-  submitting: "Génération en cours...",
-  approved: "Validé",
-  answered: "Réponse enregistrée",
-};
-
 export default function ReactStudioPage() {
   return (
     <Suspense
@@ -130,11 +97,6 @@ function ReactStudio() {
 
   const [discovery, setDiscovery] = useState<DiscoveryResult | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [questionStep, setQuestionStep] = useState(0);
-  const [approvalAnswers, setApprovalAnswers] = useState<ApprovalCardAnswers>({});
-  const [isLoadingDiscovery, setIsLoadingDiscovery] = useState(false);
-  const [whatsappFallback, setWhatsappFallback] = useState("");
-
   const [variants, setVariants] = useState<ReactVariant[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [selectedSection, setSelectedSection] = useState<StoreSection | null>(null);
@@ -143,7 +105,6 @@ function ReactStudio() {
   const [deviceMode, setDeviceMode] = useState<"desktop" | "mobile">("desktop");
   const [previewFull, setPreviewFull] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [timelineStep, setTimelineStep] = useState(-1);
   const [isPreviewReady, setIsPreviewReady] = useState(false);
   const [isSwitchingVariant, setIsSwitchingVariant] = useState(false);
   const lastMountedKeyRef = useRef<string | null>(null);
@@ -161,7 +122,6 @@ function ReactStudio() {
     lastPreviewError: null,
   });
   const previewEndRef = useRef<HTMLDivElement>(null);
-  const clarifyFetchedPromptRef = useRef<string | null>(null);
 
   // ── GESTION DE L'HISTORIQUE DES CONVERSATIONS & PROJETS ────────────────
   const [conversations, setConversations] = useState<StudioConversation[]>([]);
@@ -196,7 +156,6 @@ function ReactStudio() {
     setLandingInput("");
     setDiscovery(null);
     setAnswers({});
-    setApprovalAnswers({});
     setVariants([]);
     setActiveIdx(0);
     setMessages([]);
@@ -234,7 +193,7 @@ function ReactStudio() {
 
   const active = variants[activeIdx];
 
-  const effectivePrompt = landingPrompt || landingInput;
+  const effectivePrompt = landingInput;
 
   // Auto-sauvegarde de la conversation et de l'état du projet à chaque mise à jour
   useEffect(() => {
@@ -277,12 +236,13 @@ function ReactStudio() {
 
   // Démarre le Singleton WebContainer (Vite + React) en tâche de fond dès l'arrivée sur le studio
   useEffect(() => {
+    if (step !== "workspace") return;
     const unsub = subscribeWebContainer((state) => setWcState(state));
     ensureWebContainerReady().catch((err) => {
       console.warn("[WebContainer] Fallback sur shell Babel:", err);
     });
     return unsub;
-  }, []);
+  }, [step]);
 
   // Synchronise les fichiers de la variante active dans le WebContainer si pas déjà montée
   useEffect(() => {
@@ -305,6 +265,7 @@ function ReactStudio() {
       })
       .catch((err) => {
         if (!cancelled) {
+          setIsPreviewReady(true);
           console.warn("[WebContainer] Erreur écriture fichiers:", err);
         }
       });
@@ -328,85 +289,26 @@ function ReactStudio() {
     };
   }, [previewFull]);
 
-  useEffect(() => {
-    if (!landingPrompt || discovery || isLoadingDiscovery) return;
-    if (clarifyFetchedPromptRef.current === landingPrompt) return;
-    clarifyFetchedPromptRef.current = landingPrompt;
+  const [editing, setEditing] = useState(false);
+  const [publishError, setPublishError] = useState(false);
+  const [publishing, setPublishing] = useState(false);
 
-    setIsLoadingDiscovery(true);
-    fetch("/api/clarify-store", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: landingPrompt }),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.questions) {
-          setDiscovery({ understanding: data.understanding, questions: data.questions });
-          const initialAns: Record<string, string> = {};
-          const initialApproval: ApprovalCardAnswers = {};
-          for (const q of data.questions) {
-            if (q.options?.length > 0) {
-              initialAns[q.id] = q.type === "single" ? q.options[0] : "";
-              initialApproval[q.id] = {
-                selected: q.type === "single" ? [q.options[0]] : [],
-                custom: "",
-              };
-            } else {
-              initialApproval[q.id] = { selected: [], custom: "" };
-            }
-          }
-          setAnswers(initialAns);
-          setApprovalAnswers(initialApproval);
-          setQuestionStep(0);
-        }
-      })
-      .catch(() => setDiscovery(null))
-      .finally(() => setIsLoadingDiscovery(false));
-  }, [landingPrompt, discovery, isLoadingDiscovery]);
-
-  useEffect(() => {
-    if (step !== "workspace") return;
-    const timer = setInterval(() => {
-      setTimelineStep((prev) => {
-        if (!isGenerating) return TIMELINE_STEPS.length;
-        return Math.min(prev + 1, TIMELINE_STEPS.length - 1);
-      });
-    }, 9000);
-    return () => clearInterval(timer);
-  }, [step, isGenerating]);
-
-  const setAnswer = (id: string, value: string) =>
-    setAnswers((prev) => ({ ...prev, [id]: value }));
-
-  const canGenerate = () => {
-    const required = (discovery?.questions || []).filter((q) => q.required);
-    return required.every((q) => (answers[q.id] || "").trim().length > 0);
-  };
-
-  const buildNotes = (ans: Record<string, string> = answers): string => {
-    const lines: string[] = [];
-    for (const q of discovery?.questions || []) {
-      const a = ans[q.id];
-      if (a && a !== "Non précisé") lines.push(`- ${q.question} → ${a}`);
-    }
-    if (whatsappFallback) lines.push(`- Numéro WhatsApp du commerçant → ${whatsappFallback}`);
-    return lines.join("\n");
-  };
-
-  const startGenerationWithAnswers = async (customAnswers?: Record<string, string>) => {
-    if (!effectivePrompt.trim() || isGenerating) return;
-    const currentAnswers = customAnswers || answers;
+  const generate = async (brief: StoreBrief, questions: DiscoveryQuestion[]) => {
+    if (isGenerating) return;
+    const effectivePrompt = brief.prompt;
+    const input = Object.fromEntries(brief.answers.map(a => [a.id, a.answer]));
+    const notes = brief.answers.filter(a => a.answer).map(a => a.question + " " + a.answer).join("\n");
+    const nameAnswer = input.name;
+    const cityAnswer = input.city;
+    const waAnswer = input.whatsapp?.replace(/\D/g, "");
+    setLandingInput(effectivePrompt);
     setStep("workspace");
+    setEditing(false);
     setIsGenerating(true);
+    setPublishError(false);
+    setAnswers(input);
+    setDiscovery({ understanding: brief.understanding, questions });
     setIsPreviewReady(false);
-    setTimelineStep(0);
-
-    const notes = buildNotes(currentAnswers);
-    const nameAnswer = currentAnswers["name"];
-    const waAnswer = [currentAnswers["whatsapp"], whatsappFallback].find((v) => v && v.replace(/\D/g, "").length >= 8);
-    const cityAnswer = currentAnswers["city"];
-
     const seededMsgs: ChatMessage[] = [{ id: "u0", role: "user", text: effectivePrompt }];
     if (notes) seededMsgs.push({ id: "a-brief", role: "assistant", text: `Merci ! Je conçois votre boutique sur-mesure à partir de vos réponses :\n${notes}` });
     setMessages(seededMsgs);
@@ -435,7 +337,6 @@ function ReactStudio() {
       });
 
       // Étape finale : on compile et monte l'arborescence dans WebContainer AVANT de quitter le mode chargement
-      setTimelineStep(TIMELINE_STEPS.length - 1);
       const firstVariant = withSlugs[0];
       if (firstVariant?.files?.length) {
         const key = `${firstVariant.id}-${firstVariant.files.reduce((n: number, f: ReactFile) => n + f.content.length, 0)}`;
@@ -468,22 +369,7 @@ function ReactStudio() {
       ]);
     } finally {
       setIsGenerating(false);
-      setTimelineStep(TIMELINE_STEPS.length);
     }
-  };
-
-  const startGeneration = () => startGenerationWithAnswers(answers);
-
-  const handleApprovalSubmit = (finalAnswers: ApprovalCardAnswers) => {
-    const mappedAnswers: Record<string, string> = {};
-    (discovery?.questions || []).forEach((q) => {
-      const a = finalAnswers[q.id];
-      const parts = [...(a?.selected || [])];
-      if (a?.custom?.trim()) parts.push(a.custom.trim());
-      mappedAnswers[q.id] = parts.length > 0 ? parts.join(" | ") : (q.options?.[0] || "");
-    });
-    setAnswers(mappedAnswers);
-    startGenerationWithAnswers(mappedAnswers);
   };
 
   const switchVariant = async (targetIdx: number) => {
@@ -569,7 +455,10 @@ function ReactStudio() {
   };
 
   const publish = async () => {
-    if (!active) return;
+    if (!active || publishing) return;
+    setPublishing(true);
+    setPublishError(false);
+    setPublishedSlug(null);
     try {
       await saveStoreReactMutation({
         slug: active.meta.slug,
@@ -582,133 +471,17 @@ function ReactStudio() {
       setPublishedSlug(active.meta.slug);
     } catch (err) {
       console.error("Publication Convex:", err);
+      setPublishError(true);
+    } finally {
+      setPublishing(false);
     }
   };
 
   // ── ÉCRAN QUESTIONS ───────────────────────────────────────────────────
   if (step === "questions") {
     return (
-      <div className="min-h-screen bg-[#08080A] text-white px-4 py-10">
-        <div className="max-w-3xl mx-auto space-y-8">
-          <div className="flex items-center justify-between gap-3">
-            <Link href="/" className="text-xs text-zinc-400 hover:text-zinc-200 inline-flex items-center gap-1">
-              <ArrowLeft className="h-3 w-3" /> Accueil
-            </Link>
-            <div className="flex items-center gap-2">
-              {conversations.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIsHistoryOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-800/90 hover:bg-zinc-750 border border-zinc-700 text-zinc-200 text-xs font-medium transition cursor-pointer shadow-xs"
-                >
-                  <History className="h-3.5 w-3.5 text-zinc-400" />
-                  <span>Historique ({conversations.length})</span>
-                </button>
-              )}
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-800/80 border border-zinc-700 text-zinc-200 text-xs font-semibold">
-                <Sparkles className="h-3.5 w-3.5 text-zinc-400" /> Studio de Création — Votre boutique sur-mesure
-              </span>
-            </div>
-          </div>
-
-          <div className="bg-[#0F0F12] border border-zinc-800 rounded-2xl p-5">
-            <p className="text-[11px] uppercase tracking-widest text-zinc-500 mb-2 font-medium">Votre demande</p>
-            {!landingPrompt && (
-              <textarea
-                rows={2}
-                placeholder="Décrivez votre boutique ici…"
-                value={landingInput}
-                onChange={(e) => setLandingInput(e.target.value)}
-                className="w-full mb-4 rounded-xl bg-black/40 border border-zinc-800 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500 resize-none"
-              />
-            )}
-            {landingPrompt && <p className="text-sm text-zinc-200 leading-relaxed">{landingPrompt}</p>}
-          </div>
-
-          {isLoadingDiscovery && (
-            <div className="rounded-2xl border border-zinc-800 bg-[#0F0F12] p-5 shadow-xl">
-              <AgentActivity
-                items={[
-                  {
-                    id: "trace-analyze",
-                    type: "trace",
-                    kind: "thinking",
-                    label: `Analyse de votre activité : "${effectivePrompt.slice(0, 50)}..."`,
-                    detail: "Identification du secteur, des produits phares et des attentes clients",
-                  },
-                ]}
-                status="working"
-                defaultOpen={true}
-                labels={{
-                  thinking: "Analyse de votre besoin et préparation des questions…",
-                }}
-              />
-            </div>
-          )}
-
-          {discovery && (
-            <div className="space-y-4 animate-in fade-in duration-300">
-              {/* Résumé de l'IA */}
-              <div className="bg-zinc-900/70 border border-zinc-800 rounded-2xl p-4 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-zinc-200">
-                  <Sparkles className="h-3.5 w-3.5 text-zinc-400" />
-                  <span>Compréhension de votre projet</span>
-                </div>
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-medium">{discovery.understanding.summary}</p>
-                {discovery.understanding.known?.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {discovery.understanding.known.map((k) => (
-                      <span
-                        key={k.label}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[10px]"
-                      >
-                        <Check className="h-2.5 w-2.5" />
-                        {k.label} : {k.value}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* ApprovalCard moderne pour le questionnaire interactif */}
-              <ApprovalCard
-                title="Cahier des charges sur-mesure"
-                questions={(discovery?.questions || []).map((q) => ({
-                  id: q.id,
-                  title: (
-                    <span>
-                      {q.question}
-                      {q.required && <span className="text-rose-400 ml-1 font-bold">*</span>}
-                    </span>
-                  ),
-                  description: q.why ? (
-                    <span className="flex items-center gap-1.5 text-xs text-amber-300/80 mt-1">
-                      <Sparkles className="h-3 w-3 text-amber-400 shrink-0" />
-                      {q.why}
-                    </span>
-                  ) : undefined,
-                  multiple: q.type === "multi",
-                  autoAdvance: q.type === "single",
-                  allowCustom: true,
-                  customPlaceholder: q.placeholder || (q.id === "whatsapp" ? "Ex: +225 07 00 00 00 00" : "Autre précision personnalisée..."),
-                  options: (q.options || []).map((opt) => ({
-                    value: opt,
-                    label: opt,
-                  })),
-                }))}
-                step={questionStep}
-                onStepChange={setQuestionStep}
-                answers={approvalAnswers}
-                onAnswersChange={setApprovalAnswers}
-                onSubmit={handleApprovalSubmit}
-                submitLabel="Valider & Générer ma boutique sur-mesure"
-                labels={frenchApprovalLabels}
-                className="rounded-2xl border border-zinc-800 bg-[#0F0F12] p-5 shadow-2xl text-zinc-100"
-              />
-            </div>
-          )}
-        </div>
-
+      <Setup title="Studio React" tools={conversations.length > 0 && <button onClick={() => setIsHistoryOpen(true)} aria-label="Historique" className="grid place-items-center"><History size={20}/></button>}>
+        <InteractiveQuestionFlow key={activeConvId} prompt={landingInput} onComplete={generate}/>
         <ConversationHistoryModal
           isOpen={isHistoryOpen}
           onClose={() => setIsHistoryOpen(false)}
@@ -718,14 +491,13 @@ function ReactStudio() {
           onNewConversation={handleStartNewConversation}
           onRefreshList={() => setConversations(listConversations())}
         />
-      </div>
+      </Setup>
     );
   }
 
-  // ── WORKSPACE ─────────────────────────────────────────────────────────
   return (
-    <div className="h-screen bg-[#09090b] text-white flex flex-col overflow-hidden">
-      <div className="border-b border-zinc-800/80 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0 bg-[#0C0C0F]">
+    <div className="h-dvh bg-[#09090b] text-white flex flex-col overflow-hidden">
+      <div className="codebar border-b border-zinc-800/80 px-4 py-2.5 flex items-center justify-between gap-3 shrink-0 bg-[#0C0C0F]">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="h-8 w-8 rounded-lg bg-zinc-800 border border-zinc-700/80 flex items-center justify-center font-bold text-zinc-100 text-sm shrink-0 shadow-sm">
             S
@@ -761,13 +533,9 @@ function ReactStudio() {
           </button>
         </div>
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-300 text-[11px] font-medium">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Boutique en direct
-          </span>
           {wcState.phase !== "ready" && (
             <span
-              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-medium ${
+              className={`status hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-medium ${
                 wcState.phase === "error"
                   ? "border-amber-500/25 bg-amber-500/10 text-amber-300"
                   : "border-zinc-800 bg-zinc-900 text-zinc-300"
@@ -808,17 +576,19 @@ function ReactStudio() {
           </button>
           <button
             onClick={publish}
-            disabled={isGenerating || !active}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs font-semibold text-white transition shadow-sm"
+            disabled={publishing || isGenerating || !active}
+            className="publish inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs font-semibold text-white transition shadow-sm"
           >
-            <Globe className="h-3.5 w-3.5" /> Publier ma boutique
+            <Globe className="h-3.5 w-3.5" /> Publier
           </button>
         </div>
       </div>
 
+      {publishError && <p role="alert" className="notice">Publication non confirmée. Veuillez réessayer.</p>}
+      <PaneToggle editing={editing} change={setEditing}/>
       <div className="flex-1 flex min-h-0">
         {/* Chat latéral : TOUTES les demandes se font ici */}
-        <div className="w-80 border-r border-zinc-800/80 flex flex-col shrink-0 max-sm:hidden bg-[#0C0C0F]">
+        <div className={`w-full lg:w-80 border-r border-zinc-800/80 flex flex-col shrink-0 ${editing ? "flex" : "max-lg:hidden"} bg-[#0C0C0F]`}>
           {/* Header compact du chat avec boutons d'historique */}
           <div className="px-3.5 py-2.5 border-b border-zinc-800/80 bg-[#0B0B0E] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
@@ -956,13 +726,17 @@ function ReactStudio() {
         )}
 
         {/* Côté droit : Affichage du site & sélection d'éléments uniquement */}
-        <div className="flex-1 flex flex-col items-center justify-start overflow-y-auto bg-[#0B0B0E] p-3 sm:p-5 min-w-0">
+        <div className={`flex-1 flex flex-col items-center justify-start overflow-y-auto bg-[#0B0B0E] p-3 sm:p-5 min-w-0 ${editing ? "max-lg:hidden" : ""}`}>
+          {variants.length > 1 && <div className="flex flex-wrap gap-2">
+            {variants.map((variant, i) => <button key={variant.id} className="min-h-11 px-4 aria-pressed:bg-blue-700 rounded-lg" aria-pressed={i === activeIdx} onClick={() => switchVariant(i)}>{variant.label}</button>)}
+          </div>}
           {/* Barre de sélection d'éléments ultra-épurée */}
           {active && !isGenerating && (
             <SectionSelectorToolbar
               selectedSection={selectedSection}
               onSelectSection={(sec) => {
                 setSelectedSection(sec);
+                if (sec) setEditing(true);
                 if (sec) setTimeout(() => chatInputRef.current?.focus(), 80);
               }}
               isInspectorMode={isInspectorMode}
@@ -1036,7 +810,7 @@ function ReactStudio() {
                   previewFull
                     ? undefined
                     : deviceMode === "mobile"
-                      ? { width: 390, height: 720 }
+                      ? { width: "min(390px, 100%)", height: 720 }
                       : { width: "100%", maxWidth: 1100, height: "80vh" }
                 }
               >
@@ -1046,6 +820,8 @@ function ReactStudio() {
                   selectedSection={selectedSection}
                   onSelectSection={(sec) => {
                     setSelectedSection(sec);
+                    setEditing(true);
+                    setPreviewFull(false);
                     setTimeout(() => chatInputRef.current?.focus(), 80);
                   }}
                   onClose={() => setIsInspectorMode(false)}
@@ -1099,7 +875,8 @@ function ReactStudio() {
           ) : !isGenerating && !isSwitchingVariant && !active ? (
             <div className="flex-1 flex flex-col items-center justify-center text-center gap-3">
               <p className="text-sm text-slate-400">Une erreur est survenue pendant la génération.</p>
-              <p className="text-xs text-slate-600">Consultez les messages à gauche puis réessayez.</p>
+              <button className="min-h-11 rounded-xl bg-blue-600 px-4" onClick={() => setStep("questions")}>Revoir mon projet</button>
+              <Link className="py-3 underline" href={`/studio?prompt=${encodeURIComponent(landingInput)}`}>Essayer le studio guidé</Link>
             </div>
           ) : null}
         </div>

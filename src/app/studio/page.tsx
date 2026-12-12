@@ -2,19 +2,26 @@
 
 import React, { useState } from "react";
 import { StoreThemeConfig, PlacedOrder, OrderLineItem } from "@/types/store";
-import { DEFAULT_STORE_CONFIG } from "@/lib/presets";
+
 import { LovableWorkspace } from "@/components/studio/LovableWorkspace";
 import { createStoreFromPromptAndAnswers } from "@/lib/design-directions";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 export default function StudioPage() {
-  const router = useRouter();
-  const defaultPrompt = "Boutique en ligne en Côte d'Ivoire";
-  const { store: initialStore, directions: initialDirs } = createStoreFromPromptAndAnswers(defaultPrompt);
+  return (
+    <React.Suspense>
+      <GuidedStudio />
+    </React.Suspense>
+  );
+}
+
+function GuidedStudio() {
+  const defaultPrompt = useSearchParams().get("prompt")?.trim() || "";
+  const { store: initialStore, directions: initialDirs } =
+    createStoreFromPromptAndAnswers(defaultPrompt);
 
   const [store, setStore] = useState<StoreThemeConfig>(initialStore);
   const [orders, setOrders] = useState<PlacedOrder[]>([]);
-  const [isGenerating, setIsGenerating] = useState(false);
 
   const handleNewOrder = (orderData: {
     customerName: string;
@@ -33,9 +40,13 @@ export default function StudioPage() {
         customerPhone: orderData.customerPhone,
         deliveryZoneId: orderData.zone.name,
         deliveryLandmark: orderData.landmark,
-        paymentMethod: orderData.paymentMethod as "wave" | "orange_money" | "cod",
+        paymentMethod: orderData.paymentMethod as
+          "wave" | "orange_money" | "cod",
       },
-      items: [],
+      items: orderData.items.flatMap((item) => {
+        const product = store.products.find((p) => p.id === item.productId);
+        return product ? [{ product, quantity: item.quantity }] : [];
+      }),
       subtotal: orderData.total - orderData.zone.fee,
       deliveryFee: orderData.zone.fee,
       total: orderData.total,
@@ -51,10 +62,8 @@ export default function StudioPage() {
       store={store}
       setStore={setStore}
       orders={orders}
-      isGenerating={isGenerating}
       initialPrompt={defaultPrompt}
       initialDirections={initialDirs}
-      onBackToHome={() => router.push("/")}
       onNewOrder={handleNewOrder}
     />
   );
