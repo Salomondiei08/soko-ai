@@ -1,10 +1,8 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import { 
-  Sparkles, 
   ArrowUpRight, 
-  CheckCircle2, 
   ChevronLeft, 
   ChevronRight, 
   ShoppingBag, 
@@ -16,7 +14,6 @@ import {
   Shield, 
   Truck, 
   RotateCcw, 
-  Star, 
   MapPin, 
   Phone, 
   Menu,
@@ -363,40 +360,6 @@ function AtelierBaobabTemplate() {
         </span>
       </div>
 
-      {/* Floating Bottom Bar with Features & Direct CTA */}
-      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 bg-gradient-to-t from-black via-black/85 to-transparent backdrop-blur-md border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 z-20">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <h3 className="text-lg sm:text-xl font-serif font-bold text-white tracking-tight">
-              Atelier Baobab
-            </h3>
-            <span className="text-neutral-500 hidden sm:inline">•</span>
-            <span className="text-xs text-neutral-300 font-medium">
-              L&apos;Art du Voyage — Sacs weekender et maroquinerie en cuir pleine fleur
-            </span>
-          </div>
-          <div className="flex items-center gap-2 pt-1">
-            <span className="text-[11px] font-medium text-neutral-300 bg-white/10 border border-white/10 px-2.5 py-0.5 rounded-md">
-              Wave & OM 1-Clic
-            </span>
-            <span className="text-[11px] font-medium text-neutral-300 bg-white/10 border border-white/10 px-2.5 py-0.5 rounded-md">
-              Prix FCFA
-            </span>
-            <span className="text-[11px] font-medium text-neutral-300 bg-white/10 border border-white/10 px-2.5 py-0.5 rounded-md">
-              Gravure Offerte
-            </span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className="shrink-0 px-5 py-2.5 rounded-full bg-white hover:bg-neutral-100 text-black font-bold text-xs shadow-xl flex items-center justify-center gap-2 transition-all duration-300"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-orange-600 fill-orange-600" />
-          <span>Générer cette boutique</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </button>
-      </div>
     </div>
   );
 }
@@ -722,73 +685,25 @@ interface StoreShowcaseMarqueeProps {
 }
 
 export function StoreShowcaseMarquee({ onSelectStorePrompt }: StoreShowcaseMarqueeProps) {
-  const marqueeContainerRef = useRef<HTMLDivElement>(null);
-
-  const handleCardClick = (prompt: string) => {
-    onSelectStorePrompt(prompt);
-    const studioElement = document.getElementById("create-studio") || document.getElementById("hero");
-    if (studioElement) {
-      studioElement.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
-  // 3 templates duplicated for smooth, continuous looping marquee
-  const duplicatedTemplates = [...TEMPLATES, ...TEMPLATES];
+  const [index, setIndex] = useState(1);
+  const template = TEMPLATES[index];
+  const advance = (by: number) => setIndex(i => (i + by + TEMPLATES.length) % TEMPLATES.length);
 
   return (
-    <section id="showcase" className="relative z-10 w-full bg-black pt-12 pb-20 sm:pt-16 sm:pb-28 scroll-mt-20 overflow-hidden border-t border-white/[0.08]">
-      {/* Background ambient lighting */}
-      <div className="pointer-events-none absolute left-1/3 top-1/4 w-[750px] h-[750px] rounded-full bg-orange-500/[0.03] blur-[180px]" />
-      <div className="pointer-events-none absolute right-1/4 bottom-1/4 w-[750px] h-[750px] rounded-full bg-blue-500/[0.03] blur-[180px]" />
-
-      <div className="w-full flex flex-col items-center">
-        
-        {/* Section Header */}
-        <div className="max-w-4xl mx-auto text-center space-y-4 mb-14 px-4 sm:px-6">
-          <div className="inline-flex items-center px-5 py-1.5 rounded-full bg-[#ECECEC] text-xs sm:text-sm font-medium text-neutral-900 shadow-xs">
-            Templates réels générés par l&apos;IA
-          </div>
-
-          <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.1]">
-            Des vrais sites e-commerce.
-            <span className="text-neutral-500 block mt-2 font-semibold">
-              Complets, professionnels et prêts à vendre.
-            </span>
-          </h2>
-
-          <p className="text-neutral-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed pt-1">
-            Découvrez des boutiques complètes avec recherche, catégories, promotions, réassurances et catalogue produits. Chaque boutique intègre Wave, Orange Money et WhatsApp.
-          </p>
+    <section id="showcase" className="gallery" aria-label="Exemples de boutiques">
+      <div className="gallery-title">
+        <h2>À chacun sa boutique.</h2>
+        <div>
+          <button aria-label="Boutique précédente" onClick={()=>advance(-1)}><ChevronLeft size={21}/></button>
+          <button aria-label="Boutique suivante" onClick={()=>advance(1)}><ChevronRight size={21}/></button>
         </div>
-
-        {/* Grand Horizontal Marquee */}
-        <div 
-          ref={marqueeContainerRef}
-          className="w-full relative [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] overflow-x-auto no-scrollbar py-4"
-        >
-          <div className="animate-marquee-left flex gap-6 sm:gap-8 px-6">
-            {duplicatedTemplates.map((template, idx) => (
-              <div
-                key={`${idx}-${template.id}`}
-                onClick={() => handleCardClick(template.prompt)}
-                className="group relative w-[620px] sm:w-[860px] md:w-[980px] h-[640px] sm:h-[660px] shrink-0 rounded-3xl overflow-hidden cursor-pointer shadow-[0_30px_80px_rgba(0,0,0,0.9)] hover:shadow-[0_40px_100px_rgba(0,0,0,1)] border border-white/[0.12] hover:border-white/[0.35] transition-all duration-400 hover:scale-[1.01]"
-              >
-                {/* Real Store Template Content */}
-                {template.render()}
-
-                {/* Hover CTA Indicator */}
-                <div className="absolute top-4 right-4 z-30 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <div className="px-4 py-2 rounded-full bg-white text-black font-bold text-xs shadow-2xl flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-orange-600 fill-orange-600" />
-                    <span>Utiliser ce template</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
+      </div>
+      <div className="shop-screen">
+        <div key={template.id} inert>{template.render()}</div>
+      </div>
+      <div className="shop-choice">
+        <div aria-live="polite"><strong>{template.name}</strong><p>{template.category.toLocaleLowerCase("fr")}</p></div>
+        <button onClick={()=>onSelectStorePrompt(template.prompt)}>Utiliser ce modèle <ArrowUpRight size={18}/></button>
       </div>
     </section>
   );

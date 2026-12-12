@@ -2,7 +2,6 @@
 
 import React, {
   useLayoutEffect,
-  useEffect,
   useRef,
   useCallback,
   useState,
@@ -11,7 +10,6 @@ import React, {
   Children,
   isValidElement,
 } from 'react';
-import Lenis from 'lenis';
 import { Smartphone, MessageSquare, MapPin, Sparkles } from 'lucide-react';
 import './ScrollStack.css';
 
@@ -50,7 +48,7 @@ export interface ScrollStackProps {
 }
 
 const FEATURE_TABS = [
-  { id: 0, tag: "01", title: "Studio IA Lovable", icon: Sparkles },
+  { id: 0, tag: "01", title: "Studio SokoAI", icon: Sparkles },
   { id: 1, tag: "02", title: "Paiements Wave & OM", icon: Smartphone },
   { id: 2, tag: "03", title: "WhatsApp Commerce", icon: MessageSquare },
   { id: 3, tag: "04", title: "Livraison par Repères", icon: MapPin },
@@ -73,14 +71,11 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
 }) => {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const stackCompletedRef = useRef(false);
-  const animationFrameRef = useRef<number | null>(null);
-  const lenisRef = useRef<Lenis | null>(null);
   const cardsRef = useRef<HTMLElement[]>([]);
   const lastTransformsRef = useRef(new Map());
   const isUpdatingRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
   const calculateProgress = useCallback((scrollTop: number, start: number, end: number) => {
     if (scrollTop < start) return 0;
@@ -248,58 +243,7 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
     updateCardTransforms();
   }, [updateCardTransforms]);
 
-  const setupLenis = useCallback(() => {
-    if (useWindowScroll) {
-      const lenis = new Lenis({
-        duration: 1.0,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-        touchMultiplier: 1.0,
-        wheelMultiplier: 1.0,
-        infinite: false,
-        syncTouch: false,
-      });
-
-      lenis.on('scroll', handleScroll);
-
-      const raf = (time: number) => {
-        lenis.raf(time);
-        animationFrameRef.current = requestAnimationFrame(raf);
-      };
-      animationFrameRef.current = requestAnimationFrame(raf);
-
-      lenisRef.current = lenis;
-      return lenis;
-    } else {
-      const scroller = scrollerRef.current;
-      if (!scroller) return;
-
-      const lenis = new Lenis({
-        wrapper: scroller,
-        content: scroller.querySelector('.scroll-stack-inner') as HTMLElement,
-        duration: 1.0,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smoothWheel: true,
-        touchMultiplier: 1.0,
-        wheelMultiplier: 1.0,
-        infinite: false,
-        syncTouch: false,
-      });
-
-      lenis.on('scroll', handleScroll);
-
-      const raf = (time: number) => {
-        lenis.raf(time);
-        animationFrameRef.current = requestAnimationFrame(raf);
-      };
-      animationFrameRef.current = requestAnimationFrame(raf);
-
-      lenisRef.current = lenis;
-      return lenis;
-    }
-  }, [handleScroll, useWindowScroll]);
-
-  useIsomorphicLayoutEffect(() => {
+  useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller && !useWindowScroll) return;
 
@@ -327,7 +271,6 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
       card.style.webkitTransform = 'translateZ(0)';
     });
 
-    setupLenis();
 
     const scrollTarget = useWindowScroll ? window : scroller;
     if (scrollTarget) {
@@ -337,12 +280,6 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
     updateCardTransforms();
 
     return () => {
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-      if (lenisRef.current) {
-        lenisRef.current.destroy();
-      }
       if (scrollTarget) {
         scrollTarget.removeEventListener('scroll', handleScroll);
       }
@@ -363,7 +300,6 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
     blurAmount,
     useWindowScroll,
     onStackComplete,
-    setupLenis,
     updateCardTransforms,
     handleScroll,
   ]);
@@ -379,7 +315,7 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
 
     window.scrollTo({
       top: targetScroll,
-      behavior: 'smooth',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
   };
 
@@ -401,7 +337,7 @@ export const ScrollStack: React.FC<ScrollStackProps> = ({
             const Icon = tab.icon;
             return (
               <button
-                key={tab.id}
+                key={tab.id} aria-label={tab.title} aria-pressed={isActive}
                 type="button"
                 onClick={() => handleTabClick(idx)}
                 className={`scroll-stack-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-300 select-none cursor-pointer ${

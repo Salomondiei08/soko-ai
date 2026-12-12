@@ -128,3 +128,16 @@ export function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 }
+
+/** Préremplit uniquement les choix mentionnés dans la demande du commerçant. */
+export function suggestedOptions(question: DiscoveryQuestion, prompt: string): string[] {
+  const normalize = (text: string) => text.toLowerCase().normalize("NFD")
+    .replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const brief = " " + normalize(prompt) + " ";
+  const matches = question.options.filter(option => {
+    const term = normalize(option);
+    return term && brief.includes(" " + term + " ");
+  });
+  if (question.type === "multi") return matches;
+  return matches.length === 1 ? matches : [];
+}

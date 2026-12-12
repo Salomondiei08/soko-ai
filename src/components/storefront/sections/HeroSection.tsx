@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { paymentLabels } from "@/lib/payment-labels";
 import { StoreThemeConfig, HeroSectionProps } from "@/types/store";
 import { getSectionTheme, mapHeroType } from "../section-theme";
 import {
@@ -75,6 +76,19 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
     </div>
   );
 
+  if (variant === "full_banner" && store.sector === "mode" && bgImage) {
+    return <section className="@container">
+      <div className="relative isolate flex min-h-[clamp(400px,62cqw,740px)] items-end overflow-hidden bg-stone-800 p-[6%] text-white">
+        <div className="absolute inset-0 -z-10 bg-cover bg-[center_28%]" style={{ backgroundImage: `linear-gradient(0deg, #170805a1, transparent 58%), url("${bgImage}")` }}/>
+        <div>
+          <h1 style={{fontFamily: t.headingFont}} className="[overflow-wrap:anywhere] text-[clamp(2.6rem,8cqw,7rem)] leading-[.98] tracking-[-.055em]">{headline}</h1>
+          <p className="my-4 max-w-sm text-base">{subheadline}</p>
+          <a href="#catalog" className="inline-flex min-h-11 items-center gap-4 bg-white px-5 text-sm text-stone-950">{ctaText}<ArrowRight size={17}/></a>
+        </div>
+      </div>
+    </section>;
+  }
+
   // ── FULL BANNER ───────────────────────────────────────────────
   if (variant === "full_banner") {
     return (
@@ -99,7 +113,7 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">{primaryCta}{waCta}</div>
           <div className="pt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-medium text-white/75">
             <span className="inline-flex items-center gap-1.5"><Truck className="h-3.5 w-3.5 text-emerald-400" /> Livraison à {store.city || "Abidjan"}</span>
-            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Paiement Wave & Orange Money</span>
+            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> {store.paymentMethods?.map(m => paymentLabels[m]).join(" · ")}</span>
             <span className="inline-flex items-center gap-1.5"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {store.trustBadges?.[0]?.title || "Satisfaction garantie"}</span>
           </div>
         </div>
@@ -155,22 +169,14 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
   // ── MINIMAL TYPE ──────────────────────────────────────────────
   if (variant === "minimal") {
     return (
-      <section
-        style={{ backgroundColor: store.backgroundColor || (t.isDark ? "#0B0C10" : "#FFFFFF") }}
-        className="relative px-4 sm:px-6 py-16 sm:py-24"
-      >
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          {badge()}
-          <h1
-            style={{ color: t.strong, fontFamily: t.headingFont }}
-            className="text-4xl sm:text-7xl font-black tracking-tighter leading-[0.95]"
-          >
-            {headline}
-          </h1>
-          <p style={{ color: t.muted }} className="text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            {subheadline}
-          </p>
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">{primaryCta}{waCta}</div>
+      <section className="@container">
+        <div className="grid @2xl:grid-cols-2 items-stretch">
+          {bgImage && <div className="min-h-56 @2xl:min-h-96 bg-cover bg-center" role="img" aria-label={headline} style={{ backgroundImage: `url("${bgImage}")` }}/>}
+          <div className="flex flex-col items-start justify-center gap-5 p-6 @2xl:p-10">
+            <h1 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-4xl @2xl:text-5xl font-medium tracking-tight leading-none [overflow-wrap:anywhere]">{headline}</h1>
+            <p style={{ color: t.strong }} className="text-base leading-relaxed">{subheadline}</p>
+            <div className="flex flex-wrap gap-3">{primaryCta}{waCta}</div>
+          </div>
         </div>
       </section>
     );
@@ -224,7 +230,7 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
           >
             <p className="text-[11px] font-bold uppercase tracking-widest opacity-80">{store.tagline || "Commande simple & rapide"}</p>
             <div className="flex items-center justify-between gap-3">
-              <div className="text-xs opacity-90">{store.paymentMethods?.includes("cod") ? "Wave • Orange Money • Cash" : "Paiement mobile sécurisé"}</div>
+              <div className="text-xs opacity-90">{store.paymentMethods?.map(m => paymentLabels[m]).join(" · ")}</div>
               <a href="#catalog" className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur px-3.5 py-2 rounded-full text-[11px] font-bold hover:bg-white/30 transition">
                 <span>{ctaText}</span>
                 <ArrowRight className="h-3.5 w-3.5" />

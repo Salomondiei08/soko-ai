@@ -1,3 +1,4 @@
+import { suggestedOptions } from "../src/lib/store-brief";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { buildFallbackDiscovery } from "../src/lib/discovery-engine";
@@ -11,7 +12,15 @@ for (const [prompt, city, sector, item] of [
   ["Ordinateurs modernes", "Lomé", "tech", "Ordinateur portable"],
   ["Sneakers", "Dakar", "luxe", "Sneakers"],
 ]) {
-  const { understanding } = buildFallbackDiscovery(prompt);
+  const { understanding, questions } = buildFallbackDiscovery(prompt);
+  const cityQuestion = questions.find(q => q.id === "city")!;
+  const paymentQuestion = questions.find(q => q.id === "payment")!;
+  assert.deepEqual(suggestedOptions(cityQuestion, "Une boutique en ligne"), []);
+  assert.deepEqual(suggestedOptions(cityQuestion, "Dakar et Abidjan"), []);
+  assert.deepEqual(suggestedOptions(paymentQuestion, "Wave et Orange Money"), ["Wave", "Orange Money"]);
+  const description = prompt + " à " + city + ", paiement Wave.";
+  const selectedCity = suggestedOptions(cityQuestion, description)[0];
+  assert.equal(selectedCity, city);
   const { store, directions } = await generateBespokeStoreWithDeepSeek(
     prompt,
     undefined,
@@ -21,7 +30,7 @@ for (const [prompt, city, sector, item] of [
       answers: ["city", "payment", "name"].map((id, i) => ({
         id,
         question: id,
-        answer: [city, "Wave", "Maison Test"][i],
+        answer: [selectedCity, "Wave", "Maison Test"][i],
       })),
     },
   );
