@@ -25,7 +25,6 @@ export default function NotchNavbar() {
       >
         <a href="#showcase">Boutiques</a>
         <a href="#solutions">Comment ça marche</a>
-        <a href="/studiohtml">Studio HTML</a>
       </nav>
       <button
         aria-label="Changer de thème"
