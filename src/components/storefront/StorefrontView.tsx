@@ -91,7 +91,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
         backgroundColor: store.backgroundColor || (isDark ? "#0A0B0E" : isWarm ? "#FFFBEB" : "#FAF8F5"),
         color: store.textColor || (isDark ? "#F3F4F6" : "#1C1917"),
       }}
-      className="min-h-full transition-colors duration-300 flex flex-col [overflow-wrap:anywhere]"
+      className="@container/shop min-h-full transition-colors duration-300 flex flex-col [overflow-wrap:anywhere]"
     >
       {/* 1. TOP ANNOUNCEMENT BANNER */}
       <div 
@@ -112,7 +112,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
         }}
         className="sticky top-0 z-30 border-b backdrop-blur-md shadow-xs transition-colors"
       >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto px-4 @2xl/shop:px-6 min-h-16 py-2 flex items-center justify-between gap-2">
           {/* Logo & Store Name */}
           <div className="flex items-center gap-2 min-w-0 [overflow-wrap:anywhere]">
             <div 
@@ -142,7 +142,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
               target="_blank"
               rel="noreferrer"
               style={{color: isDark ? "#86efac" : "#065f46"}}
-              className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-800 border border-emerald-500/20 text-sm font-semibold min-h-11 hover:bg-emerald-500/20 transition"
+              className="hidden @2xl/shop:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-800 border border-emerald-500/20 text-sm font-semibold min-h-11 hover:bg-emerald-500/20 transition"
             >
               <MessageCircle className="h-3.5 w-3.5 text-emerald-500" />
               <span>WhatsApp</span>
@@ -155,7 +155,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
                 backgroundColor: isDark ? "#1F222E" : "#1C1917",
                 color: "#FFFFFF",
               }}
-              className="relative flex shrink-0 whitespace-nowrap min-h-11 items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl hover:opacity-90 transition active:scale-95 text-sm font-semibold shadow-sm cursor-pointer"
+              className="relative flex shrink-0 whitespace-nowrap min-h-11 items-center gap-1.5 px-2 @2xl/shop:px-3 py-2 rounded-xl hover:opacity-90 transition active:scale-95 text-sm font-semibold shadow-sm cursor-pointer"
             >
               <ShoppingBag className="h-4 w-4" />
               <span>Panier</span>
@@ -214,7 +214,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
         }}
         className="py-10 px-4 mt-8 border-t border-black/10 text-sm shrink-0"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 @3xl/shop:grid-cols-3 gap-8">
           <div>
             <h4 className="text-white font-bold text-sm mb-2">{store.storeName}</h4>
             <p className="opacity-80 leading-relaxed">{store.description}</p>
@@ -303,7 +303,7 @@ export function StorefrontView({ store, onOrderCompleted }: StorefrontViewProps)
                         </button>
                       </div>
                     </div>
-                    <div className="hidden sm:block text-right font-bold text-sm">
+                    <div className="hidden @2xl/shop:block text-right font-bold text-sm">
                       {formatPrice(item.product.price * item.quantity)}
                     </div>
                   </div>

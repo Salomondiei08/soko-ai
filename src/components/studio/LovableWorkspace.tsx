@@ -717,11 +717,8 @@ export function LovableWorkspace({
             <div className="flex-1 overflow-auto flex items-center justify-center bg-[#38332f]">
               {deviceMode === "mobile" ? (
                 /* Mobile Frame (iPhone 375px) */
-                <div className="relative w-[365px] h-[720px] max-h-[88vh] bg-black rounded-[42px] p-2.5 shadow-2xl border-4 border-slate-800 ring-1 ring-white/10 flex flex-col shrink-0 animate-in zoom-in-95 duration-200">
-                  <div className="absolute top-3.5 left-1/2 -translate-x-1/2 w-24 h-4 bg-black rounded-full z-40 flex items-center justify-end px-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500/70" />
-                  </div>
-                  <div className="w-full h-full rounded-[32px] overflow-hidden shadow-inner flex flex-col relative">
+                <div className="relative w-[365px] h-[720px] max-h-[88vh] bg-black rounded-[42px] p-2.5 shadow-2xl border-4 border-stone-700 ring-1 ring-white/10 flex flex-col shrink-0 animate-in zoom-in-95 duration-200">
+                  <div className="w-full h-full rounded-[32px] transform-gpu overflow-hidden shadow-inner flex flex-col relative">
                     <div className="flex-1 overflow-y-auto overflow-x-hidden">
                       <StorefrontView
                         store={store}

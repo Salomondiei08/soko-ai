@@ -92,7 +92,7 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
   // ── FULL BANNER ───────────────────────────────────────────────
   if (variant === "full_banner") {
     return (
-      <section className="relative overflow-hidden min-h-[440px] sm:min-h-[540px] flex items-center justify-center px-4 sm:px-6">
+      <section className="relative overflow-hidden min-h-[440px] @2xl/shop:min-h-[540px] flex items-center justify-center px-4 @2xl/shop:px-6">
         <img
           src={bgImage || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600"}
           alt={store.storeName}
@@ -103,11 +103,11 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
           {badge(true)}
           <h1
             style={{ fontFamily: t.headingFont }}
-            className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.05] drop-shadow-sm"
+            className="text-4xl @2xl/shop:text-6xl font-semibold tracking-tight leading-[1.05] drop-shadow-sm"
           >
             {headline}
           </h1>
-          <p className="text-sm sm:text-lg text-white/85 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm @2xl/shop:text-lg text-white/85 max-w-2xl mx-auto leading-relaxed">
             {subheadline}
           </p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">{primaryCta}{waCta}</div>
@@ -128,8 +128,8 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
         style={{ backgroundColor: t.isDark ? "#0B0C10" : store.backgroundColor || "#FAF8F5", borderColor: t.border }}
         className="relative overflow-hidden border-b"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center px-4 sm:px-6 py-12 sm:py-16">
-          <div className="md:col-span-6 md:order-1 space-y-5">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 @3xl/shop:grid-cols-12 gap-6 @3xl/shop:gap-10 items-center px-4 @2xl/shop:px-6 py-12 @2xl/shop:py-16">
+          <div className="@3xl/shop:col-span-6 @3xl/shop:order-1 space-y-5">
             <span
               style={{ color: store.primaryColor }}
               className="block text-[13px] font-bold uppercase tracking-[0.13em]"
@@ -138,16 +138,16 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
             </span>
             <h1
               style={{ color: t.strong, fontFamily: t.headingFont }}
-              className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.1]"
+              className="text-4xl @2xl/shop:text-6xl font-semibold tracking-tight leading-[1.1]"
             >
               {headline}
             </h1>
-            <p style={{ color: t.muted }} className="text-sm sm:text-base leading-relaxed max-w-md">
+            <p style={{ color: t.muted }} className="text-sm @2xl/shop:text-base leading-relaxed max-w-md">
               {subheadline}
             </p>
             <div className="pt-1 flex flex-wrap items-center gap-3">{primaryCta}{waCta}</div>
           </div>
-          <div className="md:col-span-6 md:order-2">
+          <div className="@3xl/shop:col-span-6 @3xl/shop:order-2">
             <div className="relative aspect-[4/5] rounded-[2rem] overflow-hidden shadow-2xl group">
               <img
                 src={bgImage || store.products[0]?.image || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1000"}
@@ -188,9 +188,9 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
     return (
       <section
         style={{ backgroundColor: t.isDark ? "#0B0C10" : store.backgroundColor || "#FAF8F5" }}
-        className="px-4 sm:px-6 py-10 sm:py-14"
+        className="px-4 @2xl/shop:px-6 py-10 @2xl/shop:py-14"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 auto-rows-[140px] sm:auto-rows-[180px]">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 @3xl/shop:grid-cols-4 gap-3 @2xl/shop:gap-4 auto-rows-[140px] @2xl/shop:auto-rows-[180px]">
           <div className="col-span-2 row-span-2 relative rounded-3xl overflow-hidden shadow-xl group">
             <img
               src={bgImage || store.products[0]?.image || "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200"}
@@ -198,12 +198,12 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-            <div className="absolute inset-0 p-5 sm:p-7 flex flex-col justify-end text-white space-y-2">
+            <div className="absolute inset-0 p-5 @2xl/shop:p-7 flex flex-col justify-end text-white space-y-2">
               <div>{badge(true)}</div>
-              <h1 style={{ fontFamily: t.headingFont }} className="text-2xl sm:text-4xl font-semibold leading-tight tracking-tight">
+              <h1 style={{ fontFamily: t.headingFont }} className="text-2xl @2xl/shop:text-4xl font-semibold leading-tight tracking-tight">
                 {headline}
               </h1>
-              <p className="text-xs sm:text-sm text-white/80 max-w-md leading-relaxed line-clamp-2">{subheadline}</p>
+              <p className="text-xs @2xl/shop:text-sm text-white/80 max-w-md leading-relaxed line-clamp-2">{subheadline}</p>
             </div>
           </div>
 
@@ -226,7 +226,7 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
 
           <div
             style={{ backgroundColor: store.primaryColor }}
-            className="col-span-2 rounded-3xl p-5 sm:p-6 flex flex-col justify-between text-white shadow-md"
+            className="col-span-2 rounded-3xl p-5 @2xl/shop:p-6 flex flex-col justify-between text-white shadow-md"
           >
             <p className="text-[13px] font-bold uppercase tracking-widest opacity-80">{store.tagline || "Commande simple & rapide"}</p>
             <div className="flex items-center justify-between gap-3">
@@ -255,23 +255,23 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
           color: t.isDark ? "#FFFFFF" : "#451A03",
           borderBottom: `1px solid ${t.border}`,
         }}
-        className="relative overflow-hidden py-10 sm:py-16 px-4 sm:px-6"
+        className="relative overflow-hidden py-10 @2xl/shop:py-16 px-4 @2xl/shop:px-6"
       >
         {bgImage && (
           <div className="absolute inset-0 bg-cover bg-center opacity-10 mix-blend-overlay pointer-events-none" style={{ backgroundImage: `url(${bgImage})` }} />
         )}
-        <div className="relative max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center py-2">
-          <div className="text-left space-y-4 order-2 md:order-1">
+        <div className="relative max-w-6xl mx-auto grid grid-cols-1 @3xl/shop:grid-cols-2 gap-8 items-center py-2">
+          <div className="text-left space-y-4 order-2 @3xl/shop:order-1">
             {badge()}
-            <h1 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">
+            <h1 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl @2xl/shop:text-5xl font-semibold tracking-tight leading-tight">
               {headline}
             </h1>
-            <p style={{ color: t.isDark ? "#9CA3AF" : "#4B5563" }} className="text-sm sm:text-base leading-relaxed max-w-lg">
+            <p style={{ color: t.isDark ? "#9CA3AF" : "#4B5563" }} className="text-sm @2xl/shop:text-base leading-relaxed max-w-lg">
               {subheadline}
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-3">{primaryCta}{waCta}</div>
           </div>
-          <div className="order-1 md:order-2 flex justify-center">
+          <div className="order-1 @3xl/shop:order-2 flex justify-center">
             <div className="relative w-full max-w-md aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-white/10 group">
               <img
                 src={bgImage || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1000"}
@@ -302,17 +302,17 @@ export function HeroSection({ store, props = {} }: HeroSectionPropsFull) {
         color: t.strong,
         borderBottom: `1px solid ${t.border}`,
       }}
-      className="relative overflow-hidden py-12 sm:py-20 px-4 sm:px-6"
+      className="relative overflow-hidden py-12 @2xl/shop:py-20 px-4 @2xl/shop:px-6"
     >
       {bgImage && (
         <div className="absolute inset-0 bg-cover bg-center opacity-10 mix-blend-overlay pointer-events-none" style={{ backgroundImage: `url(${bgImage})` }} />
       )}
       <div className="relative max-w-4xl mx-auto text-center space-y-4">
         {badge()}
-        <h1 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">
+        <h1 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl @2xl/shop:text-5xl font-semibold tracking-tight leading-tight">
           {headline}
         </h1>
-        <p style={{ color: t.isDark ? "#9CA3AF" : "#57534E" }} className="text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        <p style={{ color: t.isDark ? "#9CA3AF" : "#57534E" }} className="text-sm @2xl/shop:text-base max-w-2xl mx-auto leading-relaxed">
           {subheadline}
         </p>
         <div className="pt-2 flex flex-wrap items-center justify-center gap-3">{primaryCta}{waCta}</div>

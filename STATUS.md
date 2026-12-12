@@ -7,6 +7,8 @@ Connect the fashion lookbook, guided shop creation and live storefront preview.
 main
 
 ## Done
+Storefront layout, catalog and checkout now respond to the width of the preview. Removed the decorative notch that obscured the delivery notice.
+
 Rebuilt the homepage with a full-height lookbook, custom wordmark, Instrument Serif and DM Sans. Five shop examples open an editable brief. The lookbook has timed transitions, pause, arrows, touch gestures and reduced-motion support. Guided setup pairs the brief with campaign photography. A narrower editor sidebar leaves more room for the live store.
 
 Local DM Sans and Playfair Display now cover the interface and editorial headings. The animated phrase moves as a unit. Store themes resolve their saved font families locally. Narrow layouts keep amounts together and both code studios accept briefs from direct visits.
@@ -24,6 +26,8 @@ Verify generation with a configured provider. Replace sample inventory, prices a
 No model provider key is configured locally. The guided studio uses sample content. Live orders, publishing and payment processing remain unverified.
 
 ## Last Verified
+2026-12-12. Rechecked desktop and embedded phone previews after fixing the compressed shop header. Added a dress to the cart and verified the 49,500 FCFA checkout total inside the phone without submitting. TypeScript and production build passed. The responsive changes passed lint with 14 warnings and zero errors.
+
 2026-12-12. Production build, TypeScript, changed-file lint and four guided sample tests passed. Browser checks covered the cover in both themes, 320 and 390 pixel layouts, desktop screens up to 1440 pixels, pause and previous photo, mobile navigation, brief selection, fashion and skincare setup, and desktop and phone previews. No publishing or transactions.
 
 2026-12-12. Production build, TypeScript, font and contrast assertions and four guided catalog tests passed. Changed files had 17 lint warnings and no errors. Browser checks covered 320, 390 and 1440 pixel layouts, both code studio entry forms, the guided fashion storefront and a 49,500 FCFA checkout preview. No order was submitted.

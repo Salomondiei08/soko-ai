@@ -135,8 +135,8 @@ export function AfricanCheckoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200">
-      <div role="dialog" aria-modal="true" aria-label="Finaliser votre commande" className="relative w-full max-w-xl max-h-[94dvh] overflow-y-auto rounded-2xl bg-zinc-950 border border-zinc-700/60 shadow-2xl p-4 sm:p-6 text-zinc-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-2 @2xl/shop:p-4 animate-in fade-in duration-200">
+      <div role="dialog" aria-modal="true" aria-label="Finaliser votre commande" className="relative w-full max-w-xl max-h-[min(94dvh,100%)] overflow-y-auto rounded-2xl bg-zinc-950 border border-zinc-700/60 shadow-2xl p-4 @2xl/shop:p-6 text-zinc-100">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
           <div>
@@ -163,7 +163,7 @@ export function AfricanCheckoutModal({
             <label className="text-base font-semibold text-white flex items-center gap-1.5">
               <User className="h-3.5 w-3.5 text-zinc-100" /> Vos informations
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 @2xl/shop:grid-cols-2 gap-3">
               <div>
                 <input
                   type="text"
@@ -197,7 +197,7 @@ export function AfricanCheckoutModal({
 
             <div className="space-y-2">
               <label className="text-sm text-zinc-300">Zone</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 @2xl/shop:grid-cols-2 gap-2">
                 {store.deliveryZones.map((zone) => (
                   <button
                     key={zone.id}

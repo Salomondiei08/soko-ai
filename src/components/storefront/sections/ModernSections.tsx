@@ -43,7 +43,7 @@ export function Marquee({ store, props = {} }: { store: StoreThemeConfig; props?
       `}</style>
       <div className="flex whitespace-nowrap soko-marquee-track w-max">
         {loop.map((item, i) => (
-          <span key={i} className="mx-6 text-xs sm:text-sm font-semibold uppercase tracking-widest inline-flex items-center gap-3 opacity-90">
+          <span key={i} className="mx-6 text-xs @2xl/shop:text-sm font-semibold uppercase tracking-widest inline-flex items-center gap-3 opacity-90">
             <span style={{ color: store.accentColor || store.primaryColor }}>◆</span>
             {item}
           </span>
@@ -68,14 +68,14 @@ export function StatsBand({ store, props = {} }: { store: StoreThemeConfig; prop
           { value: "24h", label: "Expédition express" },
         ];
   return (
-    <section className="px-4 sm:px-6 py-8 max-w-6xl mx-auto w-full">
+    <section className="px-4 @2xl/shop:px-6 py-8 max-w-6xl mx-auto w-full">
       <div
         style={{ backgroundColor: t.isDark ? "#12141F" : `${store.primaryColor}0D`, borderColor: t.border }}
-        className="rounded-3xl border grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0"
+        className="rounded-3xl border grid grid-cols-2 @3xl/shop:grid-cols-4 divide-x divide-y @3xl/shop:divide-y-0"
       >
         {stats.map((s, i) => (
           <div key={i} className="p-6 text-center">
-            <p style={{ color: store.primaryColor, fontFamily: t.headingFont }} className="text-3xl sm:text-4xl font-black tracking-tight">
+            <p style={{ color: store.primaryColor, fontFamily: t.headingFont }} className="text-3xl @2xl/shop:text-4xl font-black tracking-tight">
               {s.value}
             </p>
             <p style={{ color: t.muted }} className="text-[11px] font-semibold uppercase tracking-wider mt-1">
@@ -96,11 +96,11 @@ export function BentoShowcase({ store, props = {} }: { store: StoreThemeConfig; 
   const feature = store.products?.[0];
   const secondary = store.products?.[1];
   return (
-    <section className="px-4 sm:px-6 py-8 max-w-6xl mx-auto w-full">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <section className="px-4 @2xl/shop:px-6 py-8 max-w-6xl mx-auto w-full">
+      <div className="grid grid-cols-1 @3xl/shop:grid-cols-3 gap-4">
         <div
           style={{ backgroundColor: t.isDark ? "#12141F" : "#FFFFFF", borderColor: t.border }}
-          className="md:col-span-2 rounded-3xl border p-6 sm:p-8 flex flex-col justify-between shadow-sm min-h-[220px]"
+          className="@3xl/shop:col-span-2 rounded-3xl border p-6 @2xl/shop:p-8 flex flex-col justify-between shadow-sm min-h-[220px]"
         >
           <div className="space-y-3">
             <span
@@ -109,7 +109,7 @@ export function BentoShowcase({ store, props = {} }: { store: StoreThemeConfig; 
             >
               <Sparkles className="h-3.5 w-3.5" /> L&apos;essentiel
             </span>
-            <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl sm:text-3xl font-black tracking-tight">
+            <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl @2xl/shop:text-3xl font-black tracking-tight">
               {title}
             </h3>
             <p style={{ color: t.muted }} className="text-sm leading-relaxed max-w-xl line-clamp-3">
@@ -178,20 +178,20 @@ export function Lookbook({ store, props = {} }: { store: StoreThemeConfig; props
   const title = props.title || "En images";
   const subtitle = props.subtitle || `Découvrez l'univers ${store.storeName}`;
   return (
-    <section className="px-4 sm:px-6 py-10 max-w-6xl mx-auto w-full space-y-6">
+    <section className="px-4 @2xl/shop:px-6 py-10 max-w-6xl mx-auto w-full space-y-6">
       <div className="text-center space-y-1">
-        <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl sm:text-3xl font-black tracking-tight">
+        <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl @2xl/shop:text-3xl font-black tracking-tight">
           {title}
         </h3>
-        <p style={{ color: t.muted }} className="text-xs sm:text-sm">
+        <p style={{ color: t.muted }} className="text-xs @2xl/shop:text-sm">
           {subtitle}
         </p>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 @3xl/shop:grid-cols-3 gap-3 @2xl/shop:gap-4">
         {images.map((img, i) => (
           <div
             key={i}
-            className={`relative rounded-2xl overflow-hidden group ${i === 0 ? "col-span-2 md:col-span-1 md:row-span-2 md:aspect-auto aspect-[4/3]" : "aspect-square"}`}
+            className={`relative rounded-2xl overflow-hidden group ${i === 0 ? "col-span-2 @3xl/shop:col-span-1 @3xl/shop:row-span-2 @3xl/shop:aspect-auto aspect-[4/3]" : "aspect-square"}`}
           >
             <img src={img} alt={`${store.storeName} ${i + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition" />
@@ -218,8 +218,8 @@ export function FAQSection({ store, props = {} }: { store: StoreThemeConfig; pro
           { question: "Puis-je échanger un article ?", answer: "Oui, contactez-nous sur WhatsApp dans les 48h suivant la réception pour organiser un échange." },
         ];
   return (
-    <section className="px-4 sm:px-6 py-10 max-w-3xl mx-auto w-full">
-      <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl sm:text-3xl font-black tracking-tight text-center mb-6">
+    <section className="px-4 @2xl/shop:px-6 py-10 max-w-3xl mx-auto w-full">
+      <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-2xl @2xl/shop:text-3xl font-black tracking-tight text-center mb-6">
         {title}
       </h3>
       <div className="space-y-3">
@@ -233,7 +233,7 @@ export function FAQSection({ store, props = {} }: { store: StoreThemeConfig; pro
               <span style={{ color: t.strong }} className="text-sm font-bold">{item.question}</span>
               <Plus className="h-4 w-4 shrink-0 transition-transform group-open:rotate-45" style={{ color: store.primaryColor }} />
             </summary>
-            <p style={{ color: t.muted }} className="text-xs sm:text-sm leading-relaxed mt-3">{item.answer}</p>
+            <p style={{ color: t.muted }} className="text-xs @2xl/shop:text-sm leading-relaxed mt-3">{item.answer}</p>
           </details>
         ))}
       </div>
@@ -248,10 +248,10 @@ export function CtaBanner({ store, props = {} }: { store: StoreThemeConfig; prop
   const subheadline = props.subheadline || "Passez commande en quelques clics, livraison rapide à " + (store.city || "Abidjan") + ".";
   const ctaText = props.ctaText || "Commander maintenant";
   return (
-    <section className="px-4 sm:px-6 py-12 max-w-6xl mx-auto w-full">
+    <section className="px-4 @2xl/shop:px-6 py-12 max-w-6xl mx-auto w-full">
       <div
         style={{ background: `linear-gradient(120deg, ${store.primaryColor} 0%, ${store.secondaryColor || "#111827"} 100%)` }}
-        className="relative overflow-hidden rounded-[2rem] px-6 sm:px-12 py-12 sm:py-16 text-center text-white shadow-2xl"
+        className="relative overflow-hidden rounded-[2rem] px-6 @2xl/shop:px-12 py-12 @2xl/shop:py-16 text-center text-white shadow-2xl"
       >
         <div className="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-black/20 blur-2xl" />
@@ -259,10 +259,10 @@ export function CtaBanner({ store, props = {} }: { store: StoreThemeConfig; prop
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-bold uppercase tracking-widest">
             <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" /> {store.trustBadges?.[0]?.title || "Commande rapide & sécurisée"}
           </div>
-          <h3 style={{ fontFamily: t.headingFont }} className="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+          <h3 style={{ fontFamily: t.headingFont }} className="text-3xl @2xl/shop:text-4xl font-black tracking-tight leading-tight">
             {headline}
           </h3>
-          <p className="text-sm sm:text-base text-white/85 leading-relaxed">{subheadline}</p>
+          <p className="text-sm @2xl/shop:text-base text-white/85 leading-relaxed">{subheadline}</p>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <a href="#catalog" className="inline-flex items-center gap-2 bg-white text-slate-900 px-6 py-3 rounded-full font-bold text-xs uppercase tracking-wider shadow-lg hover:bg-white/90 transition active:scale-95">
               <span>{ctaText}</span>

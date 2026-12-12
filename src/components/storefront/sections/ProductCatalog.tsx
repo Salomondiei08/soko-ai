@@ -73,7 +73,7 @@ export function ProductCatalog({
   );
 
   const renderGrid = () => (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 @2xl/shop:grid-cols-2 @5xl/shop:grid-cols-3 gap-6">
       {filteredProducts.map((product) => (
         <div
           key={product.id}
@@ -91,7 +91,7 @@ export function ProductCatalog({
               <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-600 text-xs font-bold text-white uppercase shadow-md">Promo</span>
             )}
           </div>
-          <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div className="p-4 @2xl/shop:p-5 flex-1 flex flex-col justify-between space-y-4">
             <div className="space-y-1">
               <h4 style={{ color: t.strong }} className="font-semibold text-base leading-snug">{product.name}</h4>
               <p style={{ color: t.muted }} className="text-sm line-clamp-2 leading-relaxed">{product.description}</p>
@@ -116,9 +116,9 @@ export function ProductCatalog({
       <div className="space-y-6">
         <div
           style={{ backgroundColor: t.isDark ? "#12141C" : "#FFFFFF", borderColor: t.border }}
-          className="grid grid-cols-1 md:grid-cols-2 rounded-3xl border overflow-hidden shadow-md group"
+          className="grid grid-cols-1 @3xl/shop:grid-cols-2 rounded-3xl border overflow-hidden shadow-md group"
         >
-          <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[380px] overflow-hidden">
+          <div className="relative aspect-[4/3] @3xl/shop:aspect-auto @3xl/shop:min-h-[380px] overflow-hidden">
             <img src={feature.image} alt={feature.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
             {feature.badge && (
               <span style={{ backgroundColor: store.primaryColor, color: t.onPrimary }} className="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold text-white uppercase tracking-wider shadow-lg">
@@ -126,9 +126,9 @@ export function ProductCatalog({
               </span>
             )}
           </div>
-          <div className="p-6 sm:p-10 flex flex-col justify-center space-y-4">
+          <div className="p-6 @2xl/shop:p-10 flex flex-col justify-center space-y-4">
             <span style={{ color: store.primaryColor }} className="text-xs font-semibold uppercase tracking-[0.12em]">Pièce maîtresse</span>
-            <h4 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl sm:text-4xl font-medium tracking-tight">{feature.name}</h4>
+            <h4 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl @2xl/shop:text-4xl font-medium tracking-tight">{feature.name}</h4>
             <p style={{ color: t.muted }} className="text-sm leading-relaxed">{feature.description}</p>
             <Price product={feature} />
             <div className="pt-2 flex flex-wrap gap-3">
@@ -137,7 +137,7 @@ export function ProductCatalog({
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 @2xl/shop:grid-cols-2 @5xl/shop:grid-cols-3 gap-6">
           {rest.map((product) => (
             <div
               key={product.id}
@@ -160,7 +160,7 @@ export function ProductCatalog({
   };
 
   const renderMasonry = () => (
-    <div className="columns-1 sm:columns-2 xl:columns-3 gap-5 [column-fill:_balance]">
+    <div className="columns-1 @2xl/shop:columns-2 @7xl/shop:columns-3 gap-5 [column-fill:_balance]">
       {filteredProducts.map((product, i) => (
         <div
           key={product.id}
@@ -187,7 +187,7 @@ export function ProductCatalog({
     <div className="divide-y" style={{ borderColor: t.border }}>
       {filteredProducts.map((product) => (
         <div key={product.id} className="flex items-center gap-4 py-4 group border-t first:border-t-0" style={{ borderColor: t.border }}>
-          <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-xl overflow-hidden shrink-0 bg-black/5">
+          <div className="h-20 w-20 @2xl/shop:h-24 @2xl/shop:w-24 rounded-xl overflow-hidden shrink-0 bg-black/5">
             <img src={product.image} alt={product.name} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
           </div>
           <div className="flex-1 min-w-0">
@@ -195,14 +195,14 @@ export function ProductCatalog({
             <p style={{ color: t.muted }} className="text-sm line-clamp-1 mt-0.5">{product.description}</p>
             <div className="mt-2"><Price product={product} size="sm" /></div>
           </div>
-          <div className="hidden sm:flex items-center gap-2 shrink-0">
+          <div className="hidden @2xl/shop:flex items-center gap-2 shrink-0">
             <div className="w-40"><AddButton product={product} full /></div>
             <div className="w-12"><WaButton product={product} full /></div>
           </div>
           <button
             onClick={() => addToCart(product)}
             style={{ backgroundColor: store.primaryColor, color: t.onPrimary }}
-            className="sm:hidden h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
+            className="@2xl/shop:hidden h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
           >
             <Plus className="h-4 w-4 stroke-[3]" />
           </button>
@@ -220,10 +220,10 @@ export function ProductCatalog({
   const renderLayout = layouts[layout] ?? renderGrid;
 
   return (
-    <main id="catalog" className="scroll-mt-20 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 w-full">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b pb-4" style={{ borderColor: t.border }}>
+    <main id="catalog" className="scroll-mt-20 max-w-6xl mx-auto px-4 @2xl/shop:px-6 py-8 @2xl/shop:py-12 space-y-8 w-full">
+      <div className="flex flex-col @2xl/shop:flex-row @2xl/shop:items-end justify-between gap-4 border-b pb-4" style={{ borderColor: t.border }}>
         <div>
-          <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl sm:text-4xl font-medium tracking-tight">{title}</h3>
+          <h3 style={{ color: t.strong, fontFamily: t.headingFont }} className="text-3xl @2xl/shop:text-4xl font-medium tracking-tight">{title}</h3>
           <p style={{ color: t.muted }} className="text-sm mt-1">{subtitle}</p>
         </div>
         <span style={{ color: t.muted }} className="text-sm">{filteredProducts.length} {filteredProducts.length > 1 ? "articles" : "article"}</span>
