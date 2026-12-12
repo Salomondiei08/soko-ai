@@ -1,7 +1,7 @@
 "use client";
 
 import { useInView } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Signature } from "./Signature";
 import Image from "next/image";
 import { useTheme } from "next-themes";
@@ -155,12 +155,27 @@ export function BoltLandingPage({
   const { resolvedTheme, setTheme } = useTheme();
   const [menu, setMenu] = useState(false);
   const [prompt, setPrompt] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
+  const promptHint = "Décris ta boutique en quelques mots.";
+  const [draft, setDraft] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (
+      !location.hash &&
+      document.activeElement === document.body &&
+      matchMedia("(min-width: 761px) and (pointer:fine)").matches
+    ) {
+      input.current?.focus({ preventScroll: true });
+    }
+  }, []);
+  const isExample = shops.some((shop) => shop[3] === prompt);
   function start(value?: string) {
-    if (value !== undefined) setPrompt(value);
-    dialog.current?.showModal();
-    input.current?.focus();
+    if (value !== undefined) {
+      if (!isExample) setDraft(prompt);
+      setPrompt(value);
+    }
+    input.current?.setCustomValidity("");
+    input.current?.focus({ preventScroll: true });
+    input.current?.form?.scrollIntoView({ block: "nearest" });
   }
   return (
     <div className="soko" id="hero">
@@ -208,23 +223,92 @@ export function BoltLandingPage({
         <div className="cover">
           <div className="cover-copy">
             <div>
-              <h1 aria-label="Ta boutique en ligne.">
-                <span>
-                  <b>Ta boutique</b>
-                </span>
-                <span>
-                  <b>
-                    en ligne<em>.</em>
-                  </b>
-                </span>
+              <h1>
+                <label htmlFor="prompt">
+                  <span>
+                    <b>
+                      Décris ta boutique<em>.</em>
+                    </b>
+                  </span>
+                </label>
               </h1>
               <p>
-                Décris ce que tu vends. Soko crée ta vitrine avec tes prix en
-                FCFA, tes options de livraison et les commandes sur WhatsApp.
+                Une phrase suffit. Soko crée ta vitrine avec ton catalogue, tes
+                prix en FCFA et les commandes WhatsApp.
               </p>
-              <button className="create" onClick={() => start()}>
-                Créer ma boutique <ArrowRight size={21} />
-              </button>
+              <form
+                className="composer"
+                action={studio}
+                onSubmit={(e) => {
+                  if (!prompt.trim()) {
+                    e.preventDefault();
+                    input.current?.setCustomValidity(promptHint);
+                    input.current?.reportValidity();
+                    input.current?.focus();
+                  }
+                }}
+              >
+                <textarea
+                  id="prompt"
+                  rows={3}
+                  ref={input}
+                  required
+                  maxLength={2000}
+                  name="prompt"
+                  placeholder="Je vends des robes en wax à Dakar, avec livraison et paiement par Wave…"
+                  value={prompt}
+                  onChange={(e) => {
+                    e.target.setCustomValidity("");
+                    setPrompt(e.target.value);
+                  }}
+                  onInvalid={(e) =>
+                    e.currentTarget.setCustomValidity(promptHint)
+                  }
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      !e.shiftKey &&
+                      !e.nativeEvent.isComposing &&
+                      matchMedia("(pointer:fine)").matches
+                    ) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                />
+
+                <div className="prompt-actions">
+                  {prompt && (
+                    <button
+                      type="button"
+                      className="reset-brief"
+                      onClick={() => start(isExample ? draft : "")}
+                    >
+                      {isExample && draft ? "Annuler" : "Effacer"}
+                    </button>
+                  )}
+                  <button className="create">
+                    Créer ma boutique <ArrowRight size={19} />
+                  </button>
+                </div>
+              </form>
+              <div
+                className="prompt-examples"
+                role="group"
+                aria-label="Exemples de descriptions"
+              >
+                <span>Essayer</span>
+                {shops.slice(0, 3).map(([, category, , brief]) => (
+                  <button
+                    type="button"
+                    key={category}
+                    aria-pressed={prompt === brief}
+                    onClick={() => start(brief)}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
             </div>
             <a className="scroll-link" href="#showcase">
               <ArrowDown size={18} /> Explorer les boutiques
@@ -267,73 +351,6 @@ export function BoltLandingPage({
           Créer ma boutique <ArrowUpRight size={18} />
         </button>
       </footer>
-      <dialog
-        ref={dialog}
-        className="composer"
-        aria-labelledby="brief-title"
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
-        }}
-      >
-        <form
-          action={studio}
-          onSubmit={(e) => {
-            if (!prompt.trim()) {
-              e.preventDefault();
-              input.current?.focus();
-            }
-          }}
-        >
-          <button
-            type="button"
-            className="dismiss"
-            aria-label="Fermer"
-            onClick={() => dialog.current?.close()}
-          >
-            <X />
-          </button>
-          <h2 id="brief-title">
-            <label htmlFor="prompt">Que vends-tu ?</label>
-          </h2>
-          <textarea
-            id="prompt"
-            ref={input}
-            required
-            maxLength={2000}
-            name="prompt"
-            placeholder="Je vends des robes en wax à Dakar. Je livre aux Almadies et j’accepte Wave…"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            onKeyDown={(e) => {
-              if (
-                e.key === "Enter" &&
-                !e.shiftKey &&
-                !e.nativeEvent.isComposing &&
-                matchMedia("(pointer:fine)").matches
-              ) {
-                e.preventDefault();
-                e.currentTarget.form?.requestSubmit();
-              }
-            }}
-          />
-          <p>Partir d’un exemple</p>
-          <div>
-            {shops.map(([, category, , brief]) => (
-              <button
-                type="button"
-                key={category}
-                aria-pressed={brief === prompt}
-                onClick={() => start(brief)}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-          <button className="create" disabled={!prompt.trim()}>
-            Créer ma boutique <ArrowRight size={20} />
-          </button>
-        </form>
-      </dialog>
     </div>
   );
 }

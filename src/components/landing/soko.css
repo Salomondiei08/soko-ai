@@ -44,7 +44,7 @@
 .look-caption button,
 .look-arrows,
 .collection strong,
-.composer .dismiss {
+.prompt-actions {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -119,8 +119,7 @@
 }
 .cover-copy h1,
 .soko .collection h2,
-.soko #demo-title,
-.composer h2 {
+.soko #demo-title {
   font: 400 clamp(60px, 8.95vw, 175px)/0.94 var(--display);
   letter-spacing: -0.044em;
 }
@@ -135,20 +134,17 @@
   font-weight: 400;
   animation: typeset 0.95s var(--out) both;
 }
-.cover-copy h1 span + span b {
-  animation-delay: 0.1s;
-}
 .cover-copy em {
   color: var(--ember);
   font-style: normal;
 }
 .cover-copy p {
   font-size: clamp(17px, 1.37vw, 23px);
-  max-width: 24em;
+  max-width: 29em;
   color: var(--muted);
   line-height: 1.48;
   letter-spacing: -0.018em;
-  margin: clamp(32px, 3.2vw, 62px) 0 30px;
+  margin: 24px 0 28px;
   text-wrap: pretty;
 }
 .soko .create {
@@ -286,7 +282,7 @@
   }
 }
 .lookbook[data-paused="true"] .look-track i,
-.soko:has(dialog[open]) .look-track i {
+.soko:has(.composer textarea:focus:not(:placeholder-shown)) .look-track i {
   animation-play-state: paused;
 }
 .look-arrows .play-look {
@@ -349,8 +345,7 @@
   padding: clamp(68px, 8vw, 150px) var(--margin);
 }
 .soko .collection h2,
-.soko #demo-title,
-.composer h2 {
+.soko #demo-title {
   font-size: clamp(48px, 5.8vw, 112px);
   line-height: 1.02;
 }
@@ -395,79 +390,92 @@
   gap: 24px;
   flex-wrap: wrap;
 }
-body:has(.composer[open]) {
-  overflow: hidden;
+.cover-copy > div {
+  width: 100%;
+  min-width: 0;
+  max-width: 730px;
+}
+.cover-copy h1 {
+  font-size: min(6.15vw, 109px);
+  line-height: 1.04;
+  white-space: nowrap;
+}
+.cover-copy h1 label {
+  cursor: text;
 }
 .composer {
-  margin: auto;
-  width: min(600px, 94vw);
-  max-height: 92dvh;
-  background: var(--surface);
-  color: var(--ink);
-  border: none;
-}
-.composer[open] {
-  animation: caption 0.3s var(--out);
-}
-.composer::backdrop {
-  background: #160e0899;
-  backdrop-filter: blur(6px);
-}
-.composer form {
-  padding: clamp(22px, 4vw, 48px);
-}
-.composer .dismiss {
-  margin-left: auto;
-  width: 44px;
-  justify-content: center;
-}
-.composer h2 {
-  font-size: clamp(38px, 5.5vw, 66px);
-  margin: 4px 0 30px;
-}
-.composer textarea {
-  width: 100%;
-  height: 150px;
-  resize: vertical;
+  background: color-mix(in srgb, var(--surface) 18%, white);
   border: 1px solid var(--edge);
-  padding: 16px;
-  font-size: 17px;
-  line-height: 1.5;
+  border-radius: 20px;
+  padding: 18px 14px 14px;
+  box-shadow: 0 10px 32px #32180008;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.dark .composer {
+  background: #292522;
+}
+.composer:focus-within {
+  border-color: var(--ember);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--ember) 10%, transparent),
+    0 10px 32px #32180008;
+}
+.soko .composer textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  outline: none;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.45;
+  min-height: 5.6em;
+  padding: 0 6px;
+  caret-color: var(--ember);
+  scroll-margin: 12px;
 }
 .composer textarea::placeholder {
   color: var(--muted);
+  opacity: 0.9;
 }
-.composer p {
-  font-size: 14px;
-  color: var(--muted);
-  margin-top: 20px;
-}
-.composer form > div {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 18px;
-  margin-bottom: 24px;
-}
-.composer form > div button {
-  min-height: 44px;
-  font-size: 15px;
-  font-weight: 550;
-}
-.composer button[aria-pressed="true"] {
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  color: var(--ember);
+.prompt-actions {
+  margin-top: 10px;
 }
 .composer .create {
-  width: 100%;
-  justify-content: space-between;
-  gap: 5px;
-  padding-inline: 18px;
+  margin-left: auto;
+  min-height: 48px;
+  padding-inline: 20px;
+  gap: 18px;
+  font-size: 16px;
 }
-.composer .create:disabled {
-  background: var(--edge);
+.reset-brief,
+.prompt-examples button {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.reset-brief {
+  padding: 0 6px;
   color: var(--muted);
-  cursor: default;
+}
+.prompt-examples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 1.5vw, 24px);
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.prompt-examples button {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 4px;
+}
+.prompt-examples button[aria-pressed="true"] {
+  color: var(--ember);
+  text-decoration-color: currentColor;
 }
 @keyframes typeset {
   from {
@@ -504,7 +512,7 @@ body:has(.composer[open]) {
 @media (hover: hover) and (pointer: fine) {
   .mast nav a:hover,
   .colophon nav a:hover,
-  .composer form > div button:hover {
+  .prompt-examples button:hover {
     color: var(--ember);
   }
   .signature:hover svg {
@@ -571,13 +579,13 @@ body:has(.composer[open]) {
     min-height: auto;
   }
   .cover-copy {
-    padding: 40px var(--margin);
+    padding: 34px var(--margin) 20px;
   }
   .cover-copy h1 {
-    font-size: clamp(60px, 17vw, 105px);
+    font-size: min(13vw, 88px);
   }
   .cover-copy p {
-    margin: 26px 0 22px;
+    margin: 20px 0 22px;
     font-size: 16px;
     max-width: 30em;
     line-height: 1.44;
@@ -652,4 +660,39 @@ body:has(.composer[open]) {
 }
 .plate:not(:first-child) img {
   object-position: 50% 0;
+}
+
+@media (max-width: 900px) {
+  .composer {
+    padding: 14px 10px 10px;
+    border-radius: 16px;
+  }
+  .soko .composer textarea {
+    font-size: 16px;
+    min-height: 6em;
+  }
+  .soko .composer .create {
+    font-size: 15px;
+    gap: 8px;
+    min-height: 46px;
+    padding-inline: 15px;
+  }
+  .prompt-examples {
+    justify-content: flex-start;
+    gap: 0 14px;
+  }
+}
+@media (max-width: 360px) {
+  .soko .composer .create {
+    font-size: 14px;
+    gap: 6px;
+    padding-inline: 11px;
+  }
+  .reset-brief {
+    padding: 0 3px;
+    font-size: 13px;
+  }
+  .prompt-examples {
+    gap: 0 10px;
+  }
 }

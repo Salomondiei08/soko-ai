@@ -469,8 +469,6 @@ function ReactStudio() {
     }
   };
 
-  const startGeneration = () => startGenerationWithAnswers(answers);
-
   const handleApprovalSubmit = (finalAnswers: ApprovalCardAnswers) => {
     const mappedAnswers: Record<string, string> = {};
     (discovery?.questions || []).forEach((q) => {
@@ -605,6 +603,15 @@ function ReactStudio() {
           </div>
 
           <StudioBrief prompt={effectivePrompt} />
+          {landingPrompt.trim() && questionStep === 0 && (
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white underline underline-offset-4"
+              onClick={() => startGenerationWithAnswers({})}
+            >
+              Créer sans les questions
+            </button>
+          )}
 
           {isLoadingDiscovery && (
             <div className="rounded-2xl border border-zinc-800 bg-[#0F0F12] p-5 shadow-xl">

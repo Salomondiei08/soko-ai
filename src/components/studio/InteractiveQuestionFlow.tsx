@@ -184,6 +184,15 @@ export function InteractiveQuestionFlow({
 
   return (
     <div className="space-y-4 animate-in fade-in duration-300">
+      {currentStep === 0 && (
+        <button
+          type="button"
+          className="flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--ember)] underline underline-offset-4"
+          onClick={() => handleSubmit(answers)}
+        >
+          Créer sans les questions <ArrowRight size={16} />
+        </button>
+      )}
       <ApprovalCard
         title="Cahier des charges sur-mesure"
         questions={approvalQuestions}
